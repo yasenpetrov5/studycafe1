@@ -57,11 +57,11 @@ body.uihid #fpbtn{display:none}
 <div class="hud" id="hud">
   <div class="card"><div id="time">25:00</div><div class="small" id="mode">Focus session</div><input id="task" maxlength="28" placeholder="Task: e.g. Calculus ch. 4" style="width:100%;box-sizing:border-box;margin:6px 0 0;padding:5px 8px;font-size:13px">
     <div style="margin-top:6px;display:flex;gap:6px;flex-wrap:wrap"><button id="go">Start</button><button id="rst">Reset</button><button id="swap">Break ⇄ Focus</button></div></div>
-  <div class="card" style="text-align:right"><div class="small" id="zone">Group tables</div><div class="small" id="who">1 studying</div><div class="small">Room <b id="rcode">—</b> <button id="rcopy" style="padding:2px 8px;font-size:12px">Copy invite</button></div>
+  <div class="card" style="text-align:right"><div class="small" id="zone">Group tables</div><div class="small" id="who">1 studying</div><div class="small" id="vst"></div><div class="small">Room <b id="rcode">—</b> <button id="rcopy" style="padding:2px 8px;font-size:12px">Copy invite</button></div>
     <div style="margin-top:6px;display:flex;gap:6px;justify-content:flex-end;flex-wrap:wrap"><button id="whobtn">👥 Who’s here</button><button id="helpbtn">🙋 Need help</button><button id="setbtn">⚙ Settings</button></div>
-    <div style="margin-top:6px;display:flex;gap:6px;justify-content:flex-end;flex-wrap:wrap;align-items:center"><button id="snd">🔊 Ambience: Off</button><input type="range" id="vol" class="hide" min="0" max="1" step=".05" value=".5" title="Volume"><button id="edit">Customize</button><button id="leave">Leave café</button></div></div>
+    <div style="margin-top:6px;display:flex;gap:6px;justify-content:flex-end;flex-wrap:wrap;align-items:center"><button id="snd">🔊 Ambience: Off</button><button id="mic" title="Proximity voice chat (M to mute/unmute)">🎤 Mic: Off</button><input type="range" id="vol" class="hide" min="0" max="1" step=".05" value=".5" title="Volume"><button id="edit">Customize</button><button id="leave">Leave café</button></div></div>
 </div>
-<div class="card small help">WASD / arrows to walk · E to sit or stand · V first-person · drag to look around</div>
+<div class="card small help">WASD / arrows to walk · Shift to sprint · E to sit or stand · M mic · V first-person · drag to look around</div>
 <button id="hideui">Hide UI</button>
 <button id="fpbtn" title="Toggle first-person view (V)">👁 First person</button>
 <div class="card small hide" id="hint"></div>
@@ -155,10 +155,10 @@ function plant(x,z,s=1){obC(x,z,.4*s);cyl(.38*s,.62*s,0xffffff,x,.31*s,z,{map:po
   const dl=new THREE.PointLight(0xffd9a0,.8,9);dl.position.set(4,3,7.5);scene.add(dl);
   // outside: ground, sidewalk, trees, street lamp
   {const gr=new THREE.Mesh(new THREE.PlaneGeometry(140,70),M(0x2f3a2c,{roughness:1}));gr.rotation.x=-Math.PI/2;gr.position.set(0,-.03,44);gr.receiveShadow=true;scene.add(gr);
-   const sw=new THREE.Mesh(new THREE.PlaneGeometry(W+24,5),M(0x6b625a,{roughness:.95}));sw.rotation.x=-Math.PI/2;sw.position.set(0,-.02,11.6);sw.receiveShadow=true;scene.add(sw);
-   box(W+24,.12,.2,0x8a8179,0,.04,14.2);
-   [-9,10.5].forEach((x,i)=>{cyl(.16,2.4,0x5a3d28,x,1.2,13);[[0,2.8,0,1],[.5,2.4,.3,.7],[-.5,2.5,-.2,.75]].forEach(([a,y,b,s])=>{const m=new THREE.Mesh(new THREE.SphereGeometry(s*1.2,12,10),M(i?0x4a7a3a:0x3f6e3a,{roughness:.9}));m.position.set(x+a,y,13+b);m.castShadow=true;scene.add(m)})});
-   cyl(.05,3.4,0x2a2a2e,-3,1.7,13.4);{const b=new THREE.Mesh(new THREE.SphereGeometry(.22,12,10),M(0xffe0a8,{emissive:0xffb347,emissiveIntensity:1.5}));b.position.set(-3,3.5,13.4);scene.add(b)}}
+   const sw=new THREE.Mesh(new THREE.PlaneGeometry(W+24,9),M(0x6b625a,{roughness:.95}));sw.rotation.x=-Math.PI/2;sw.position.set(0,-.02,13.6);sw.receiveShadow=true;scene.add(sw);
+   box(W+24,.12,.2,0x8a8179,0,.04,18.2);
+   [-9,10.5].forEach((x,i)=>{cyl(.16,2.4,0x5a3d28,x,1.2,17);[[0,2.8,0,1],[.5,2.4,.3,.7],[-.5,2.5,-.2,.75]].forEach(([a,y,b,s])=>{const m=new THREE.Mesh(new THREE.SphereGeometry(s*1.2,12,10),M(i?0x4a7a3a:0x3f6e3a,{roughness:.9}));m.position.set(x+a,y,17+b);m.castShadow=true;scene.add(m)})});
+   cyl(.05,3.4,0x2a2a2e,-3,1.7,17.4);{const b=new THREE.Mesh(new THREE.SphereGeometry(.22,12,10),M(0xffe0a8,{emissive:0xffb347,emissiveIntensity:1.5}));b.position.set(-3,3.5,17.4);scene.add(b)}}
 }
 // ---- character looks ----
 const SK=[0xf6d7bd,0xe8b98f,0xc98e63,0xa2683f,0x7a4a2b,0x4f2f1c],HC=[0x1b1410,0x4a2f1b,0x8b5a2b,0xc9a14a,0xd6d1c8,0xb5483a,0x3a6ea5,0xc86fa8],OC=[0xe8a35c,0xd9604c,0x5a8fd0,0x6aa84f,0x9b6fd0,0xf2d16b,0x4a4f58,0xf4f0e8,0x2f6b6b,0xc86fa8],PC=[0x2f4a72,0x1b1b1f,0xb59b6c,0x666a70,0x5a3d28,0x3d5a3a],CU=[0xd9604c,0xe8a35c,0x6aa84f,0x5a8fd0,0xf2d16b];
@@ -222,7 +222,7 @@ label('Counter',-3,-7.5,2.2,2);
 function plantOld(x,z,s=1){cyl(.35*s,.6*s,0xb5683a,x,.3*s,z);
   for(let i=0;i<6;i++){const l=new THREE.Mesh(new THREE.SphereGeometry(.35*s,10,8),M(0x3f7d3a+i*0x050500));
     l.position.set(x+Math.cos(i*1.1)*.3*s,.9*s+i*.18*s,z+Math.sin(i*1.1)*.3*s);l.castShadow=true;scene.add(l)}}
-[[-12,-8],[12,-8],[-12,8],[12,8],[-.5,-8],[4,-7.5],[-12,0],[12,0]].forEach(p=>plant(p[0],p[1],p[0]%2?1.2:1));
+[[-12,-8],[12,-8],[-12,8],[12,8],[-.5,-8],[4,-7.5],[-12,0]].forEach(p=>plant(p[0],p[1],p[0]%2?1.2:1));
 
 // chairs / tables
 const seats=[];
@@ -252,6 +252,17 @@ function sofa(x,z,ry){const g=new THREE.Group();
 sofa(9,-3.5,0);sofa(9,3.5,Math.PI);sofa(11.8,0,-Math.PI/2);cyl(1,.1,0x4a2f1b,8.5,.55,0);obC(8.5,0,1);cyl(.1,.5,0x3b2314,8.5,.27,0);
 label('Lounge',9,-5.5,.05,3);
 
+// ---- outdoor patio seating ----
+{const dk=0x3b2314,ST=[[-7,13.5],[-1,13.5],[8,13.5]];
+  const fl=new THREE.Mesh(new THREE.PlaneGeometry(26,7.6),M(0xffffff,{map:rep(woodT,7,2),roughness:.8}));fl.rotation.x=-Math.PI/2;fl.position.set(0,.01,13.9);fl.receiveShadow=true;scene.add(fl);
+  ST.forEach(([x,z],k)=>{cyl(.75,.08,0xffffff,x,.95,z,{map:deskT,roughness:.5});cyl(.07,.95,dk,x,.47,z);cyl(.3,.05,dk,x,.03,z);obC(x,z,.8);
+    cyl(.05,2.3,0x2a2a2e,x,1.15,z);const um=new THREE.Mesh(new THREE.ConeGeometry(1.4,.45,16),M([0xd9604c,0x5a8fd0,0xe8a35c][k],{roughness:.9}));um.position.set(x,2.45,z);um.castShadow=true;scene.add(um);
+    cyl(.1,.04,0xf4f0e8,x-.3,1.01,z+.1);
+    for(let i=0;i<3;i++){const a=i*Math.PI*2/3+.6;chair(x+Math.sin(a)*1.25,z+Math.cos(a)*1.25,a+Math.PI)}});
+  // bench along the shopfront + planters
+  box(2.4,.1,.6,0xffffff,-9.2,.5,9.7,{map:deskT,roughness:.6});box(2.4,.5,.08,dk,-9.2,.8,9.45);[-1,1].forEach(d=>box(.1,.5,.5,dk,-9.2+d*1.0,.25,9.7));seats.push({x:-9.2,z:9.8,ry:0,ex:-9.2,ez:11.2});obB(-9.2,9.7,1.2,.35);
+  [[-3.5,9.6],[10,9.6]].forEach(([x,z])=>{box(1.2,.5,.5,0xffffff,x,.25,z,{map:woodT,roughness:.8});for(let i=0;i<5;i++){const m=new THREE.Mesh(new THREE.SphereGeometry(.22,8,6),M(0x3f7d3a+i*0x050500,{roughness:.9}));m.position.set(x-.4+i*.2,.62,z);scene.add(m)}obB(x,z,.6,.25)});
+  label('Patio',3,16.4,.05,3)}
 // local player + peers
 function avatarOld(hex){const g=new THREE.Group();const m=M(hex);
   const b=new THREE.Mesh(new THREE.CylinderGeometry(.28,.35,.9,14),m);b.position.y=.65;b.castShadow=true;g.add(b);
@@ -274,7 +285,11 @@ addEventListener('pointerup',()=>drag=false);
 addEventListener('pointermove',e=>{if(!drag)return;camYaw-=(e.clientX-lx)*.006*SET.sens;if(SET.fp)fpPitch=Math.max(-1.3,Math.min(1.3,fpPitch-(e.clientY-ly)*.004*SET.sens));else camPitch=Math.max(.15,Math.min(1.2,camPitch+(e.clientY-ly)*.004*SET.sens));lx=e.clientX;ly=e.clientY});
 addEventListener('pointercancel',()=>drag=false);
 
-function zoneName(){return me.x<-5?'Quiet zone':me.x>4?'Lounge':'Group tables'}
+function walkable(x,z){
+  if(x>=-W/2+1&&x<=W/2-1&&z>=-D/2+2&&z<=D/2-1)return true; // indoors
+  if(x>=3.3&&x<=4.7&&z>D/2-1&&z<=D/2+1.2)return true; // doorway
+  return x>=-12.5&&x<=12.5&&z>=D/2+.6&&z<=D/2+8.2} // patio
+function zoneName(){if(me.z>D/2)return 'Patio';return me.x<-5?'Quiet zone':me.x>4?'Lounge':'Group tables'}
 let lastSend=0;
 function sendPresence(force){if(!room||!me.on)return;const t=performance.now();if(!force&&t-lastSend<120)return;lastSend=t;
   room.presence({name:me.name,x:+me.x.toFixed(2),z:+me.z.toFixed(2),c:me.color,s:me.seat?1:0,yw:+me.yaw.toFixed(2),lk:look,tk:me.tk||'',hp:me.help?1:0,em:me.em||null}).catch(()=>{})}
@@ -310,7 +325,7 @@ async function joinCafe(){
   sendPresence(true);if(room)refreshPeers();
 }
 function leaveCafe(){
-  me.on=false;me.seat=null;me.help=false;$('helpbtn').classList.remove('on');meMesh.visible=false;$('chat').classList.add('hide');$('hint').classList.add('hide');setAmb(0);dropRoom();
+  me.on=false;me.seat=null;me.help=false;$('helpbtn').classList.remove('on');meMesh.visible=false;$('chat').classList.add('hide');$('hint').classList.add('hide');setAmb(0);dropRoom();if(window.stopVoice)stopVoice();
   if(room)room.presence({name:null,x:null,z:null,c:null,s:null,yw:null,lk:null,tk:null,hp:null,em:null}).catch(()=>{});
   for(const o of peerMesh.values())scene.remove(o.g);peerMesh.clear();
   $('who').textContent='0 studying';$('left').classList.remove('hide')}
@@ -332,14 +347,16 @@ async function makeBase(){
     const notify=()=>subs.forEach(f=>{try{f({peers:peers()})}catch(e){console.error(e)}});
     pres.onMessage=(d,{peerId})=>{if(d&&typeof d==='object'){state.set(peerId,d);notify()}};
     ev.onMessage=(d,{peerId})=>{if(!d||typeof d.t!=='string')return;(handlers[d.t]||[]).forEach(f=>{try{f({isMe:false,data:d.d,peer:peerId})}catch(e){console.error(e)}})};
-    r.onPeerJoin=id=>{pres.send(mine,{target:id});if(window.__timerState)ev.send({t:'timer',d:window.__timerState()},{target:id})};
-    r.onPeerLeave=id=>{state.delete(id);notify()};
+    r.onPeerJoin=id=>{pres.send(mine,{target:id});if(window.__timerState)ev.send({t:'timer',d:window.__timerState()},{target:id});if(window.__voiceStream){try{r.addStream(window.__voiceStream,{target:id})}catch(e){}}};
+    r.onPeerStream=(stream,id)=>{if(window.__onVoice)window.__onVoice(stream,id)};
+    r.onPeerLeave=id=>{state.delete(id);notify();if(window.__onVoiceLeave)window.__onVoiceLeave(id)};
     return {
       peers,
       onPeers(f){subs.add(f);return()=>subs.delete(f)},
       on(t,f){(handlers[t]=handlers[t]||[]).push(f);return()=>{handlers[t]=(handlers[t]||[]).filter(x=>x!==f)}},
       presence(patch){for(const k in patch){if(patch[k]===null)delete mine[k];else mine[k]=patch[k]}pres.send(mine);return Promise.resolve()},
       emit(t,d){ev.send({t,d});return Promise.resolve()},
+      addStream(st){try{r.addStream(st)}catch(e){console.warn('voice send failed',e)}},
       leave(){try{r.leave()}catch(e){}state.clear();subs.clear();return Promise.resolve()}
     }}};
 }
@@ -357,9 +374,9 @@ const clock=new THREE.Clock();
 function tick(){requestAnimationFrame(tick);const dt=Math.min(clock.getDelta(),.1);
   if(me.on&&$('join').classList.contains('hide')&&!document.activeElement.matches('input')){
     let f=(keys.KeyW||keys.ArrowUp?1:0)-(keys.KeyS||keys.ArrowDown?1:0),r=(keys.KeyD||keys.ArrowRight?1:0)-(keys.KeyA||keys.ArrowLeft?1:0);if(Math.hypot(joy.x,joy.y)>.25){f=-joy.y;r=joy.x}
-    me.mv=0;if((f||r)&&me.seat)stand();if(f||r){const sp=4.2*dt,sy=Math.sin(camYaw),cy=Math.cos(camYaw);
+    me.mv=0;if((f||r)&&me.seat)stand();if(f||r){const sp=(keys.ShiftLeft||keys.ShiftRight?7.2:4.2)*dt,sy=Math.sin(camYaw),cy=Math.cos(camYaw);
       const dx=(-sy*f+cy*r),dz=(-cy*f-sy*r);const n=Math.hypot(dx,dz)||1;
-      {const nx=Math.max(-W/2+1,Math.min(W/2-1,me.x+dx/n*sp)),nz=Math.max(-D/2+2,Math.min(D/2-1,me.z+dz/n*sp)),st=blocked(me.x,me.z);if(st||!blocked(nx,me.z))me.x=nx;if(st||!blocked(me.x,nz))me.z=nz}
+      {const nx=me.x+dx/n*sp,nz=me.z+dz/n*sp,st=blocked(me.x,me.z);const wk=walkable(me.x,me.z);if((!wk||walkable(nx,me.z))&&(st||!blocked(nx,me.z)))me.x=nx;if((!wk||walkable(me.x,nz))&&(st||!blocked(me.x,nz)))me.z=nz}
       me.yaw=Math.atan2(dx,dz);me.mv=1;me.lm=performance.now();sendPresence()}
     meMesh.position.set(me.x,me.seat?-.25:0,me.z);meMesh.rotation.y=me.yaw;meMesh.position.y+=(anim(meMesh,me.seat?2:me.mv?1:0,clock.elapsedTime)||0)+(me.seat&&me.seat.sofa?.29:0);if(mePet)petFollow(mePet,me.x,me.z,me.yaw,null,clock.elapsedTime,dt);$('zone').textContent=zoneName()}
   for(const o of peerMesh.values()){const mv=Math.hypot(o.tx-o.g.position.x,o.tz-o.g.position.z)>.03;o.g.position.x+=(o.tx-o.g.position.x)*.2;o.g.position.z+=(o.tz-o.g.position.z)*.2;o.g.position.y+=((o.s?-.25:0)-o.g.position.y)*.2;o.g.rotation.y=o.yw||0;if(o.body)o.body.position.y=(anim(o.body,o.s?2:mv?1:0,clock.elapsedTime)||0)+(o.s&&o.tx>6.5?.29:0);if(o.pet)petFollow(o.pet,o.g.position.x,o.g.position.z,o.g.rotation.y,o.g,clock.elapsedTime,dt)}
@@ -415,7 +432,7 @@ function drawTag(sp,name,task){const c=sp.userData.c,g=c.getContext('2d');g.clea
   sp.userData.t.needsUpdate=true}
 const meTag=mkTag();scene.add(meTag);meTag.visible=false;
 function statusText(){const c=me.task||'';if(me.help)return '🙋 '+(c||'Needs help');
-  if(me.seat){if(me.x>4)return '🛋️ '+(c||'Relaxing');if(T.running&&T.mode==='break')return '☕ '+(c||'On break');return (me.x<-5?'📚 ':'👥 ')+(c||(me.x<-5?'Studying':'Group study'))+(T.running?' 🍅':'')}
+  if(me.seat){if(me.z>D/2)return '🌿 '+(c||'Outside');if(me.x>4)return '🛋️ '+(c||'Relaxing');if(T.running&&T.mode==='break')return '☕ '+(c||'On break');return (me.x<-5?'📚 ':'👥 ')+(c||(me.x<-5?'Studying':'Group study'))+(T.running?' 🍅':'')}
   if(performance.now()-(me.lm||0)<450)return '🚶 Walking';return c?'📝 '+c:'🧍 Standing'}
 let lastSt='';
 setInterval(()=>{const nm=((me.on?me.name:$('name').value)||'').trim().slice(0,14),st=me.on?statusText():'';me.tk=st;meTag.visible=meMesh.visible;const k=nm+'|'+st;if(k!==lastSt){lastSt=k;drawTag(meTag,nm||'You',st);sendPresence(true)}},300);
@@ -492,7 +509,7 @@ addEventListener('keydown',e=>{if(e.target.tagName!=='INPUT'&&e.key.toLowerCase(
 function freeSeat(){let best=null,bd=1.8;for(const s of seats){const d=Math.hypot(s.x-me.x,s.z-me.z);if(d<bd){let taken=false;for(const o of peerMesh.values())if(o.s&&Math.hypot(o.tx-s.x,o.tz-s.z)<.5)taken=true;if(!taken){best=s;bd=d}}}return best}
 function sit(){const s=freeSeat();if(!s)return;me.seat=s;const sh=s.sofa?.2:.1;me.x=s.x+Math.sin(s.ry)*sh;me.z=s.z+Math.cos(s.ry)*sh;me.yaw=s.ry;sendPresence(true)}
 function stand(){if(!me.seat)return;const s=me.seat;me.seat=null;
-  if(s.sofa){me.x=s.x+Math.sin(s.ry)*1.2;me.z=s.z+Math.cos(s.ry)*1.2}else{me.x=s.x+Math.cos(s.ry)*1.1;me.z=s.z-Math.sin(s.ry)*1.1}
+  if(s.ex!==undefined){me.x=s.ex;me.z=s.ez}else if(s.sofa){me.x=s.x+Math.sin(s.ry)*1.2;me.z=s.z+Math.cos(s.ry)*1.2}else{me.x=s.x+Math.cos(s.ry)*1.1;me.z=s.z-Math.sin(s.ry)*1.1}
   sendPresence(true)}
 function toggleSeat(){if(!me.on)return;me.seat?stand():sit()}
 addEventListener('keydown',e=>{if(e.target.tagName==='INPUT'||!me.on)return;if(e.key.toLowerCase()==='e')toggleSeat()});
@@ -518,4 +535,46 @@ function setAmb(m){ambMode=m;if(ambSrc){try{ambSrc.stop()}catch(e){}ambSrc=null}
 $('snd').onclick=()=>setAmb((ambMode+1)%3);
 $('vol').oninput=()=>{if(ambGain)ambGain.gain.value=+$('vol').value};
 tick();
+
+// ---- proximity voice chat ----
+// Everyone in the room can hear you, but volume fades with distance (and is muffled through the shop wall).
+const VC={ctx:null,mic:null,nodes:new Map(),FULL:2.5,MAX:13};
+function vctx(){if(!VC.ctx){try{VC.ctx=new (window.AudioContext||window.webkitAudioContext)()}catch(e){return null}}if(VC.ctx.state==='suspended')VC.ctx.resume().catch(()=>{});return VC.ctx}
+['pointerdown','keydown'].forEach(ev=>addEventListener(ev,()=>{if(VC.nodes.size||VC.mic)vctx()},{passive:true}));
+function vDrop(id){const n=VC.nodes.get(id);if(!n)return;try{n.src.disconnect();n.gain.disconnect();n.pan.disconnect();n.an.disconnect()}catch(e){}try{n.el.srcObject=null}catch(e){}VC.nodes.delete(id)}
+window.__onVoiceLeave=vDrop;
+window.__onVoice=(stream,id)=>{
+  vDrop(id);const c=vctx();if(!c)return;
+  // Chrome only delivers remote WebRTC audio into WebAudio if the stream is also attached to a (muted) media element
+  const el=new Audio();el.srcObject=stream;el.muted=true;el.play().catch(()=>{});
+  const src=c.createMediaStreamSource(stream),gain=c.createGain(),an=c.createAnalyser(),pan=c.createStereoPanner?c.createStereoPanner():c.createGain();
+  an.fftSize=512;gain.gain.value=0;src.connect(an);src.connect(gain);gain.connect(pan);pan.connect(c.destination);
+  VC.nodes.set(id,{el,src,gain,pan,an,buf:new Uint8Array(an.fftSize)})};
+function micUI(){const b=$('mic');if(!VC.mic)b.textContent='🎤 Mic: Off';else b.textContent=VC.mic.getAudioTracks()[0].enabled?'🎤 Mic: On':'🔇 Mic: Muted'}
+async function toggleMic(){
+  if(!VC.mic){
+    if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){addMsg('café','Voice chat needs a secure (https) page and a browser with microphone support.',false);return}
+    try{VC.mic=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:true},video:false})}
+    catch(e){VC.mic=null;addMsg('café','Could not access your microphone. Allow mic permission for this page to use voice chat.',false);micUI();return}
+    vctx();window.__voiceStream=VC.mic;if(room)room.addStream(VC.mic);
+    addMsg('café','🎤 Mic on. People near you can hear you; press M to mute.',false)}
+  else{const t=VC.mic.getAudioTracks()[0];t.enabled=!t.enabled}
+  micUI()}
+window.stopVoice=()=>{if(VC.mic){VC.mic.getTracks().forEach(t=>t.stop());VC.mic=null}window.__voiceStream=null;for(const id of [...VC.nodes.keys()])vDrop(id);micUI();$('vst').textContent=''};
+$('mic').onclick=toggleMic;
+addEventListener('keydown',e=>{if(e.target.tagName==='INPUT'||!me.on||!$('join').classList.contains('hide'))return;if(e.key.toLowerCase()==='m')toggleMic()});
+setInterval(()=>{
+  if(!VC.nodes.size){$('vst').textContent=VC.mic?'':'';return}
+  const c=VC.ctx;if(!c)return;const sy=Math.sin(camYaw),cy=Math.cos(camYaw),talking=[];
+  for(const [id,n] of VC.nodes){
+    const o=peerMesh.get(id);let g=0,pn=0;
+    if(o&&me.on){const dx=o.g.position.x-me.x,dz=o.g.position.z-me.z,d=Math.hypot(dx,dz);
+      g=d<=VC.FULL?1:Math.pow(Math.max(0,1-(d-VC.FULL)/(VC.MAX-VC.FULL)),1.5);
+      if((o.g.position.z>D/2)!==(me.z>D/2))g*=.4; // other side of the shop front
+      if(d>.3)pn=Math.max(-1,Math.min(1,(dx*cy-dz*sy)/d))*.8}
+    n.gain.gain.setTargetAtTime(g,c.currentTime,.08);
+    if(n.pan.pan)n.pan.pan.setTargetAtTime(pn,c.currentTime,.08);
+    n.an.getByteTimeDomainData(n.buf);let m=0;for(let i=0;i<n.buf.length;i++){const v=(n.buf[i]-128)/128;m+=v*v}
+    if(g>.03&&Math.sqrt(m/n.buf.length)>.02&&o)talking.push(o.nm||'Someone')}
+  $('vst').textContent=talking.length?'🎙 '+talking.join(', '):''},100);
 </script></body></html>
