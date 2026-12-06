@@ -57,6 +57,8 @@ body.uihid #fpbtn{display:none}
 #act{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(84px + env(safe-area-inset-bottom,0px));z-index:3;font-size:15px;padding:8px 16px;white-space:nowrap}
 @keyframes bump{50%{transform:scale(1.6);color:#f2d16b}}.bump{display:inline-block;animation:bump .6s}
 #pong{position:static;inset:auto;width:100%;height:auto;border:2px solid #2ad4ff;border-radius:8px;background:#0b0620;touch-action:none;box-shadow:0 0 18px rgba(42,212,255,.35)}
+#chcv{position:static;inset:auto;display:block;margin:0 auto;width:min(100%,max(240px,calc(100vh - 330px)));height:auto;border:2px solid var(--acc);border-radius:8px;touch-action:none;cursor:pointer}
+#chhist{max-height:56px;overflow-y:auto;margin-top:6px;text-align:left;word-break:break-word}
 </style></head><body>
 <div class="hud" id="hud">
   <div class="card"><div id="time">25:00</div><div class="small" id="mode">Focus session</div><input id="task" maxlength="28" placeholder="Task: e.g. Calculus ch. 4" style="width:100%;box-sizing:border-box;margin:6px 0 0;padding:5px 8px;font-size:13px">
@@ -65,7 +67,7 @@ body.uihid #fpbtn{display:none}
     <div style="margin-top:6px;display:flex;gap:6px;justify-content:flex-end;flex-wrap:wrap"><button id="whobtn">👥 Who’s here</button><button id="helpbtn">🙋 Need help</button><button id="setbtn">⚙ Settings</button></div>
     <div style="margin-top:6px;display:flex;gap:6px;justify-content:flex-end;flex-wrap:wrap;align-items:center"><button id="snd">🔊 Ambience: Off</button><button id="mic" title="Proximity voice chat (M to mute/unmute)">🎤 Mic: Off</button><input type="range" id="vol" class="hide" min="0" max="1" step=".05" value=".5" title="Volume"><button id="edit">Customize</button><button id="leave">Leave café</button></div></div>
 </div>
-<div class="card small help">WASD / arrows to walk · Shift to sprint · E to sit or stand · F use arcade / coffee machine · M mic · V first-person · drag to look around</div>
+<div class="card small help">WASD / arrows to walk · Shift to sprint · E to sit or stand · F use arcade / coffee machine / chess table · M mic · V first-person · drag to look around</div>
 <button id="hideui">Hide UI</button>
 <button id="fpbtn" title="Toggle first-person view (V)">👁 First person</button>
 <div class="card small hide" id="hint"></div>
@@ -84,6 +86,14 @@ body.uihid #fpbtn{display:none}
   <p class="small" id="arcmsg" style="margin:4px 0 8px"></p>
   <canvas id="pong" width="480" height="300"></canvas>
   <div style="margin-top:10px"><button id="arcgo">Start game</button></div></div></div>
+<div class="ov hide" id="chs"><div class="card" style="max-width:520px;width:min(520px,94vw);max-height:96vh;overflow:auto">
+  <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:4px"><b style="font-size:20px">♟ Chess table</b><button class="op" id="chsx">✕</button></div>
+  <p class="small" id="chmsg" style="margin:4px 0 8px"></p>
+  <canvas id="chcv" width="480" height="480"></canvas>
+  <div id="chpromo" class="hide" style="display:flex;gap:6px;justify-content:center;margin-top:8px;flex-wrap:wrap"></div>
+  <div id="chpl" class="small" style="margin-top:6px;text-align:left"></div>
+  <div id="chbtn" style="display:flex;gap:6px;flex-wrap:wrap;margin-top:6px"></div>
+  <div id="chhist" class="small"></div></div></div>
 <div class="ov hide" id="cof"><div class="card" style="max-width:380px;width:min(380px,94vw);text-align:left">
   <div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><b style="font-size:20px">☕ Coffee machine</b><button class="op" id="cofx">✕</button></div>
   <p class="small">Your coins: 🪙 <b class="coinv">0</b></p><div id="cofl"></div><p class="small" id="cofmsg" style="margin-bottom:0"></p></div></div>
@@ -376,7 +386,7 @@ async function joinCafe(){
   sendPresence(true);if(room)refreshPeers();
 }
 function leaveCafe(){
-  me.on=false;me.seat=null;me.help=false;$('helpbtn').classList.remove('on');meMesh.visible=false;$('chat').classList.add('hide');$('hint').classList.add('hide');setAmb(0);dropRoom();if(window.stopVoice)stopVoice();
+  chLeaveExit();me.on=false;me.seat=null;me.help=false;$('helpbtn').classList.remove('on');meMesh.visible=false;$('chat').classList.add('hide');$('hint').classList.add('hide');setAmb(0);dropRoom();if(window.stopVoice)stopVoice();
   if(room)room.presence({name:null,x:null,z:null,c:null,s:null,yw:null,lk:null,tk:null,hp:null,em:null}).catch(()=>{});
   for(const o of peerMesh.values())scene.remove(o.g);peerMesh.clear();
   $('who').textContent='0 studying';$('left').classList.remove('hide')}
@@ -398,7 +408,7 @@ async function makeBase(){
     const notify=()=>subs.forEach(f=>{try{f({peers:peers()})}catch(e){console.error(e)}});
     pres.onMessage=(d,{peerId})=>{if(d&&typeof d==='object'){state.set(peerId,d);notify()}};
     ev.onMessage=(d,{peerId})=>{if(!d||typeof d.t!=='string')return;(handlers[d.t]||[]).forEach(f=>{try{f({isMe:false,data:d.d,peer:peerId})}catch(e){console.error(e)}})};
-    r.onPeerJoin=id=>{pres.send(mine,{target:id});if(window.__timerState)ev.send({t:'timer',d:window.__timerState()},{target:id});if(window.__voiceStream){try{r.addStream(window.__voiceStream,{target:id})}catch(e){}}};
+    r.onPeerJoin=id=>{pres.send(mine,{target:id});if(window.__timerState)ev.send({t:'timer',d:window.__timerState()},{target:id});if(window.__chessState&&window.__chessState().v>0)ev.send({t:'chess',d:window.__chessState()},{target:id});if(window.__voiceStream){try{r.addStream(window.__voiceStream,{target:id})}catch(e){}}};
     r.onPeerStream=(stream,id)=>{if(window.__onVoice)window.__onVoice(stream,id)};
     r.onPeerLeave=id=>{state.delete(id);notify();if(window.__onVoiceLeave)window.__onVoiceLeave(id)};
     return {
@@ -447,8 +457,8 @@ function setHash(c){try{location.hash=c}catch(e){}}
 function dropRoom(){unsubs.forEach(u=>{try{u()}catch(e){}});unsubs=[];for(const o of peerMesh.values())scene.remove(o.g);peerMesh.clear();if(room){try{room.leave().catch(()=>{})}catch(e){}}room=null;code=''}
 async function connect(c){dropRoom();$('clog').textContent='';if(!base){addMsg('café','Live rooms are unavailable here, so you are studying solo.',false);return false}
   try{room=await base.join(c.toLowerCase())}catch(e){room=null;addMsg('café','Could not open room '+c+'. You are studying solo for now.',false);return false}
-  code=c;
-  unsubs=[room.onPeers(ch=>{if(me.on)refreshPeers(ch.peers)}),room.on('timer',m=>{if(!m.isMe&&m.data)applyT(m.data)}),room.on('chat',m=>{if(!m.isMe&&me.on&&m.data&&m.data.text)addMsg(String(m.data.name||'Guest').slice(0,14),String(m.data.text).slice(0,200),false)})];
+  code=c;chReset();
+  unsubs=[room.on('chess',m=>{if(!m.isMe&&m.data)chRecv(m.data)}),room.onPeers(ch=>{if(me.on)refreshPeers(ch.peers)}),room.on('timer',m=>{if(!m.isMe&&m.data)applyT(m.data)}),room.on('chat',m=>{if(!m.isMe&&me.on&&m.data&&m.data.text)addMsg(String(m.data.name||'Guest').slice(0,14),String(m.data.text).slice(0,200),false)})];
   return true}
 $('newroom').onclick=()=>{$('rc').value=newCode()};
 try{$('rc').value=cleanCode(location.hash.slice(1))}catch(e){}
@@ -640,12 +650,12 @@ function beep(f,d,type){try{const c=vctx();if(!c)return;const o=c.createOscillat
 function jingle(a,gap,type){a.forEach((f,i)=>setTimeout(()=>beep(f,.14,type||'square'),i*gap))}
 // modals + interaction spots
 function openModal(id){if(MODAL)return;MODAL=id;clearKeys();$(id).classList.remove('hide')}
-function closeModal(){if(!MODAL)return;if(MODAL==='arc')pongStop();$(MODAL).classList.add('hide');MODAL=null;clearKeys()}
-['arc','cof'].forEach(id=>$(id).addEventListener('pointerdown',e=>{if(e.target===$(id))closeModal()}));
+function closeModal(){if(!MODAL)return;if(MODAL==='arc')pongStop();if(MODAL==='chs'){chSel=-1;chTg=[];chPend=null}$(MODAL).classList.add('hide');MODAL=null;clearKeys()}
+['arc','cof','chs'].forEach(id=>$(id).addEventListener('pointerdown',e=>{if(e.target===$(id))closeModal()}));
 $('arcx').onclick=closeModal;$('cofx').onclick=closeModal;
 const SPOTS=[{k:'cof',x:-5,z:-7.5,t:'☕ Order coffee'},{k:'arc',x:ARC.x,z:ARC.z,t:'🕹 Play arcade'}];
-function nearSpot(){if(!me.on||me.seat||MODAL||!$('join').classList.contains('hide'))return null;let b=null,bd=2.7;for(const s of SPOTS){const d=Math.hypot(s.x-me.x,s.z-me.z);if(d<bd){bd=d;b=s}}return b}
-function useSpot(){const s=nearSpot();if(!s)return;openModal(s.k);if(s.k==='arc')pongReset();else drawMenu()}
+function nearSpot(){if(!me.on||MODAL||!$('join').classList.contains('hide'))return null;let b=null,bd=2.7;for(const s of SPOTS){if(me.seat&&s.k!=='chs')continue;const d=Math.hypot(s.x-me.x,s.z-me.z);if(d<bd){bd=d;b=s}}return b}
+function useSpot(){const s=nearSpot();if(!s)return;openModal(s.k);if(s.k==='arc')pongReset();else if(s.k==='chs')chOpen();else drawMenu()}
 setInterval(()=>{const s=nearSpot(),a=$('act');if(s){a.textContent=s.t+(matchMedia('(pointer:coarse)').matches?'':' (F)');a.classList.remove('hide')}else a.classList.add('hide')},150);
 $('act').onclick=useSpot;
 addEventListener('keydown',e=>{if(e.target.tagName==='INPUT'||e.repeat)return;if(e.key.toLowerCase()==='f')useSpot()});
@@ -715,4 +725,160 @@ function pongPos(e){const r=pc.getBoundingClientRect();PG.ty=(e.clientY-r.top)/r
 pc.addEventListener('pointerdown',e=>{pongPos(e);try{pc.setPointerCapture(e.pointerId)}catch(x){}});
 pc.addEventListener('pointermove',e=>{if(e.pointerType==='mouse'||e.buttons)pongPos(e)});
 setCoins(COINS);
+
+// ---- chess table (two players, synced through the room) ----
+// ENGINE-START
+const CHID=Math.random().toString(36).slice(2,10);
+const KD=[[-1,-1],[-1,0],[-1,1],[0,-1],[0,1],[1,-1],[1,0],[1,1]],ND=[[-2,-1],[-2,1],[-1,-2],[-1,2],[1,-2],[1,2],[2,-1],[2,1]];
+const chW=p=>p!=='.'&&p===p.toUpperCase();
+function chAtt(b,sq,by){const r=sq>>3,c=sq&7,w=by==='w',pr=w?r+1:r-1,P=w?'P':'p';
+  if(pr>=0&&pr<8)for(const dc of[-1,1]){const cc=c+dc;if(cc>=0&&cc<8&&b[pr*8+cc]===P)return true}
+  const N=w?'N':'n',K=w?'K':'k',R=w?'R':'r',Bi=w?'B':'b',Q=w?'Q':'q';
+  for(const[d1,d2]of ND){const rr=r+d1,cc=c+d2;if(rr>=0&&rr<8&&cc>=0&&cc<8&&b[rr*8+cc]===N)return true}
+  for(const[d1,d2]of KD){const rr=r+d1,cc=c+d2;if(rr>=0&&rr<8&&cc>=0&&cc<8&&b[rr*8+cc]===K)return true}
+  for(const[d1,d2]of KD){let rr=r+d1,cc=c+d2;const dg=d1&&d2;while(rr>=0&&rr<8&&cc>=0&&cc<8){const p=b[rr*8+cc];if(p!=='.'){if(p===Q||p===(dg?Bi:R))return true;break}rr+=d1;cc+=d2}}
+  return false}
+function chPseudo(S){const b=S.b,w=S.t==='w',o=[];
+  const add=(f,t,x)=>{const tr=t>>3,p=b[f];if((p==='P'&&tr===0)||(p==='p'&&tr===7))for(const q of'qrbn')o.push({f,t,p:q});else o.push({f,t,x})};
+  for(let i=0;i<64;i++){const p=b[i];if(p==='.'||chW(p)!==w)continue;const u=p.toUpperCase(),r=i>>3,c=i&7;
+    if(u==='P'){const d=w?-1:1,r1=r+d;if(r1<0||r1>7)continue;
+      if(b[r1*8+c]==='.'){add(i,r1*8+c);if(r===(w?6:1)&&b[(r+2*d)*8+c]==='.')add(i,(r+2*d)*8+c)}
+      for(const dc of[-1,1]){const cc=c+dc;if(cc<0||cc>7)continue;const t=r1*8+cc;if(b[t]!=='.'){if(chW(b[t])!==w)add(i,t)}else if(t===S.e)add(i,t,'ep')}}
+    else if(u==='N'||u==='K'){for(const[d1,d2]of(u==='N'?ND:KD)){const rr=r+d1,cc=c+d2;if(rr<0||rr>7||cc<0||cc>7)continue;const t=rr*8+cc;if(b[t]==='.'||chW(b[t])!==w)add(i,t)}
+      if(u==='K'){const home=w?60:4;if(i===home&&!chAtt(b,i,w?'b':'w')){const en=w?'b':'w',ks=w?'K':'k',qs=w?'Q':'q',rk=w?'R':'r';
+        if(S.c.includes(ks)&&b[home+1]==='.'&&b[home+2]==='.'&&b[home+3]===rk&&!chAtt(b,home+1,en)&&!chAtt(b,home+2,en))add(i,home+2,'c');
+        if(S.c.includes(qs)&&b[home-1]==='.'&&b[home-2]==='.'&&b[home-3]==='.'&&b[home-4]===rk&&!chAtt(b,home-1,en)&&!chAtt(b,home-2,en))add(i,home-2,'c')}}}
+    else{for(const[d1,d2]of KD){const dg=d1&&d2;if(u==='B'&&!dg)continue;if(u==='R'&&dg)continue;let rr=r+d1,cc=c+d2;while(rr>=0&&rr<8&&cc>=0&&cc<8){const t=rr*8+cc;if(b[t]==='.')add(i,t);else{if(chW(b[t])!==w)add(i,t);break}rr+=d1;cc+=d2}}}}
+  return o}
+function chApply(S,m){const b=S.b.slice(),p=b[m.f],w=S.t==='w',cap=b[m.t]!=='.'||m.x==='ep';
+  b[m.t]=m.p?(w?m.p.toUpperCase():m.p):p;b[m.f]='.';
+  if(m.x==='ep')b[m.t+(w?8:-8)]='.';
+  if(m.x==='c'){if(m.t>m.f){b[m.f+1]=b[m.f+3];b[m.f+3]='.'}else{b[m.f-1]=b[m.f-4];b[m.f-4]='.'}}
+  let c=S.c;const rm=s=>{c=c.split('').filter(x=>!s.includes(x)).join('')};
+  if(p==='K')rm('KQ');if(p==='k')rm('kq');
+  [[63,'K'],[56,'Q'],[7,'k'],[0,'q']].forEach(([s,k])=>{if(m.f===s||m.t===s)rm(k)});
+  const pu=p.toUpperCase();
+  return {b,t:w?'b':'w',c,e:(pu==='P'&&Math.abs(m.t-m.f)===16)?(m.f+m.t)/2:-1,h:(pu==='P'||cap)?0:S.h+1,n:S.n+(w?0:1)}}
+function chLegal(S){const w=S.t==='w',k=w?'K':'k',en=w?'b':'w';return chPseudo(S).filter(m=>{const n=chApply(S,m);return !chAtt(n.b,n.b.indexOf(k),en)})}
+function chInCheck(S){const w=S.t==='w';return chAtt(S.b,S.b.indexOf(w?'K':'k'),w?'b':'w')}
+function chKey(S){return (Array.isArray(S.b)?S.b.join(''):S.b)+S.t+S.c+S.e}
+function chStatus(S,pk){const L=chLegal(S),w=S.t==='w',ck=chInCheck(S);
+  if(!L.length)return ck?{res:(w?'Black':'White')+' wins by checkmate',chk:'#'}:{res:'Draw by stalemate',chk:''};
+  const ch=ck?'+':'';
+  if(S.h>=100)return {res:'Draw by the 50-move rule',chk:ch};
+  const k=chKey(S);if(pk.filter(x=>x===k).length>=3)return {res:'Draw by threefold repetition',chk:ch};
+  const rest=S.b.filter(p=>p!=='.'&&p.toUpperCase()!=='K');
+  if(!rest.length||(rest.length===1&&/[bBnN]/.test(rest[0])))return {res:'Draw: not enough material',chk:ch};
+  return {res:null,chk:ch}}
+function chSan(S,m,legal,after){const b=S.b,p=b[m.f],u=p.toUpperCase(),fl='abcdefgh',sq=i=>fl[i&7]+(8-(i>>3));let s;
+  if(m.x==='c')s=m.t>m.f?'O-O':'O-O-O';
+  else{const cap=b[m.t]!=='.'||m.x==='ep';
+    if(u==='P')s=(cap?fl[m.f&7]+'x':'')+sq(m.t)+(m.p?'='+m.p.toUpperCase():'');
+    else{let dis='';const oth=legal.filter(o=>o!==m&&b[o.f]===p&&o.t===m.t);
+      if(oth.length)dis=oth.some(o=>(o.f&7)===(m.f&7))?(oth.some(o=>(o.f>>3)===(m.f>>3))?sq(m.f):String(8-(m.f>>3))):fl[m.f&7];
+      s=u+dis+(cap?'x':'')+sq(m.t)}}
+  return s+after}
+const CH_START='rnbqkbnrpppppppp'+'.'.repeat(32)+'PPPPPPPPRNBQKBNR';
+function chFresh(){return {v:0,b:CH_START,t:'w',c:'KQkq',e:-1,h:0,n:1,w:null,k:null,res:null,lm:null,pk:[CH_START+'wKQkq-1'],hist:[]}}
+function chPos(S){return {b:S.b.split(''),t:S.t,c:S.c,e:S.e,h:S.h,n:S.n}}
+// ENGINE-END
+
+var CS=chFresh(),chSel=-1,chTg=[],chPend=null,chFlip=false,chSig='';
+const chRole=()=>CS.w&&CS.w.id===CHID?'w':CS.k&&CS.k.id===CHID?'b':null;
+const chMyTurn=()=>!!(me.on&&CS.w&&CS.k&&!CS.res&&chRole()===CS.t);
+const chStale=p=>!!p&&p.id!==CHID&&![...peerMesh.values()].some(o=>o.nm===p.n);
+window.__chessState=()=>CS;
+
+function chClean(d){
+  if(!d||typeof d!=='object'||typeof d.b!=='string'||!/^[rnbqkpRNBQKP.]{64}$/.test(d.b))return null;
+  if(d.t!=='w'&&d.t!=='b')return null;
+  const iv=(x,a,b)=>Number.isInteger(x)&&x>=a&&x<=b,pl=p=>p&&typeof p.id==='string'&&typeof p.n==='string'?{id:p.id.slice(0,12),n:p.n.slice(0,14)}:null;
+  if(!iv(d.v,0,1e6)||!iv(d.e,-1,63)||!iv(d.h,0,1000)||!iv(d.n,1,2000)||typeof d.c!=='string'||!/^[KQkq]{0,4}$/.test(d.c))return null;
+  const lm=Array.isArray(d.lm)&&iv(d.lm[0],0,63)&&iv(d.lm[1],0,63)?[d.lm[0],d.lm[1]]:null;
+  return {v:d.v,b:d.b,t:d.t,c:d.c,e:d.e,h:d.h,n:d.n,w:pl(d.w),k:pl(d.k),res:typeof d.res==='string'?d.res.slice(0,70):null,lm,
+    pk:(Array.isArray(d.pk)?d.pk:[]).slice(-600).map(x=>String(x).slice(0,90)),hist:(Array.isArray(d.hist)?d.hist:[]).slice(-600).map(x=>String(x).slice(0,12))}}
+function chRecv(d){const n=chClean(d);if(!n)return;
+  if(n.v>CS.v||(n.v===CS.v&&JSON.stringify(n)>JSON.stringify(CS))){const prev=CS;CS=n;chAfter(prev)}}
+function chPush(S2){CS=S2;if(room)room.emit('chess',CS).catch(()=>{});chAfter(null)}
+function chReset(){CS=chFresh();chSel=-1;chTg=[];chPend=null;chDrawTex();if(MODAL==='chs')chUI(true),chDraw()}
+function chAfter(prev){chSel=-1;chTg=[];chPend=null;chDrawTex();if(MODAL==='chs'){chUI(true);chDraw()}
+  if(prev&&me.on){
+    [['w','White'],['k','Black']].forEach(([f,l])=>{const a=prev[f],b=CS[f];if(b&&(!a||a.id!==b.id)&&b.id!==CHID)addMsg('café','♟ '+b.n+' sits down as '+l+' at the chess table.',false)});
+    if(CS.res&&!prev.res)addMsg('café','♟ '+CS.res+'.',false);
+    else if(CS.hist.length>prev.hist.length&&chMyTurn()){addMsg('café','♟ Your move at the chess table!',false);beep(660,.08,'triangle')}}}
+function chSit(f){if(chRole())return;const old=CS[f];if(old&&!chStale(old))return;
+  const S2=Object.assign({},CS,{v:CS.v+1,[f]:{id:CHID,n:(me.name||'Guest').slice(0,14)}});
+  if(CS.res||(old&&CS.hist.length))Object.assign(S2,chFresh(),{v:S2.v,w:S2.w,k:S2.k});
+  chFlip=f==='k';chPush(S2)}
+function chStand(){const r=chRole();if(!r)return;const f=r==='w'?'w':'k',o=r==='w'?CS.k:CS.w,S2=Object.assign({},CS,{v:CS.v+1,[f]:null});
+  if(!CS.res&&CS.hist.length&&o)S2.res=(me.name||'Player')+' left the table, '+o.n+' wins';chPush(S2)}
+function chResign(){const r=chRole();if(!r||CS.res||!CS.w||!CS.k)return;const o=r==='w'?CS.k:CS.w;
+  chPush(Object.assign({},CS,{v:CS.v+1,res:(r==='w'?'White':'Black')+' resigned, '+o.n+' wins'}))}
+function chNewGame(){if(!chRole()||!CS.res)return;const F=chFresh();chPush(Object.assign(F,{v:CS.v+1,w:CS.k,k:CS.w}));chFlip=chRole()==='b'}
+function chLeaveExit(){if(chRole())chStand()}
+function chMove(m){const pos=chPos(CS),legal=chLegal(pos),n=chApply(pos,m),pk=CS.pk.concat([chKey(n)]),st=chStatus(n,pk),san=chSan(pos,m,legal,st.chk||'');
+  chPush(Object.assign({},CS,{v:CS.v+1,b:n.b.join(''),t:n.t,c:n.c,e:n.e,h:n.h,n:n.n,res:st.res,lm:[m.f,m.t],pk,hist:CS.hist.concat([san])}))}
+
+// rendering (used for both the 3D tabletop and the popup board)
+function chGlyph(p){return '\u265A\u265B\u265C\u265D\u265E\u265F'['kqrbnp'.indexOf(p.toLowerCase())]+'\uFE0E'}
+function chRender(g,S,s,flip,ui){const m=s*.05,q=(s-2*m)/8,ba=S.b.split(''),wk=S.t==='w',ki=ba.indexOf(wk?'K':'k'),ck=ki>=0&&chAtt(ba,ki,wk?'b':'w')?ki:-1;
+  g.fillStyle='#4a2f1b';g.fillRect(0,0,s,s);
+  g.font='bold '+Math.floor(m*.62)+'px Georgia,serif';g.textAlign='center';g.textBaseline='middle';g.fillStyle='#e8c99a';
+  for(let i=0;i<8;i++){g.fillText('abcdefgh'[flip?7-i:i],m+i*q+q/2,s-m/2);g.fillText(String(flip?i+1:8-i),m/2,m+i*q+q/2)}
+  g.font=Math.floor(q*.86)+'px "Segoe UI Symbol","Noto Sans Symbols 2","DejaVu Sans","Arial Unicode MS",serif';
+  for(let r=0;r<8;r++)for(let c=0;c<8;c++){const sq=flip?(7-r)*8+(7-c):r*8+c,x=m+c*q,y=m+r*q,p=ba[sq];
+    g.fillStyle=(r+c)%2?'#b58863':'#f0d9b5';g.fillRect(x,y,q,q);
+    if(S.lm&&(sq===S.lm[0]||sq===S.lm[1])){g.fillStyle='rgba(255,214,70,.5)';g.fillRect(x,y,q,q)}
+    if(sq===ck){g.fillStyle='rgba(230,60,50,.6)';g.fillRect(x,y,q,q)}
+    if(ui&&ui.sel===sq){g.fillStyle='rgba(70,150,255,.55)';g.fillRect(x,y,q,q)}
+    if(p!=='.'){g.textAlign='center';g.textBaseline='middle';const wh=chW(p);g.lineJoin='round';
+      g.lineWidth=q*(wh?.07:.04);g.strokeStyle=wh?'#111':'rgba(255,255,255,.4)';g.strokeText(chGlyph(p),x+q/2,y+q*.54);g.fillStyle=wh?'#fff':'#161616';g.fillText(chGlyph(p),x+q/2,y+q*.54)}
+    if(ui&&ui.tg.includes(sq)){g.fillStyle='rgba(40,120,60,.55)';g.beginPath();if(p==='.')g.arc(x+q/2,y+q/2,q*.15,0,7);else{g.arc(x+q/2,y+q/2,q*.46,0,7);g.arc(x+q/2,y+q/2,q*.36,0,7,true)}g.fill('evenodd')}}}
+const chBC=document.createElement('canvas');chBC.width=chBC.height=512;
+const chTex=new THREE.CanvasTexture(chBC);chTex.anisotropy=8;
+function chDrawTex(){chRender(chBC.getContext('2d'),CS,512,false,null);chTex.needsUpdate=true}
+
+// the 3D table: white sits on the +z side, black on the -z side
+const CT={x:-4.8,z:6.3};
+{const dk=0x3b2314;box(1.7,.1,1.7,0xffffff,CT.x,1,CT.z,{map:deskT,roughness:.45});cyl(.14,1,dk,CT.x,.5,CT.z);cyl(.5,.06,dk,CT.x,.03,CT.z);
+  const bd=new THREE.Mesh(new THREE.PlaneGeometry(1.5,1.5),new THREE.MeshStandardMaterial({map:chTex,roughness:.5}));bd.rotation.x=-Math.PI/2;bd.position.set(CT.x,1.056,CT.z);bd.receiveShadow=true;scene.add(bd);
+  obB(CT.x,CT.z,.9,.9);chair(CT.x,CT.z+1.35,Math.PI);chair(CT.x,CT.z-1.35,0);label('♟ Chess',CT.x,CT.z,2.3,2)}
+chDrawTex();
+SPOTS.push({k:'chs',x:CT.x,z:CT.z,t:'♟ Play chess'});
+
+// popup board
+const chCv=$('chcv'),chG=chCv.getContext('2d');
+function chDraw(){chRender(chG,CS,480,chFlip,{sel:chSel,tg:chTg})}
+function chMsg(){const r=chRole();
+  if(CS.res)return '🏁 '+CS.res+'.';
+  if(!CS.w||!CS.k)return (r?'Waiting for an opponent… share room code '+($('rcode').textContent||'')+'.':'Take a seat to play, or just watch.');
+  const who=CS.t==='w'?CS.w:CS.k,ck=chInCheck(chPos(CS));
+  return (CS.t==='w'?'White':'Black')+' to move'+(who.id===CHID?' (you)':' ('+who.n+')')+(ck?' — check!':'')+(chPend?' — choose a promotion':'')}
+function chUI(force){const r=chRole(),sig=JSON.stringify([CS.v,r,chFlip,!!chPend,chStale(CS.w),chStale(CS.k)]);$('chmsg').textContent=chMsg();
+  const H=$('chhist'),pr=[];for(let i=0;i<CS.hist.length;i+=2)pr.push((i/2+1)+'. '+CS.hist[i]+(CS.hist[i+1]?' '+CS.hist[i+1]:''));H.textContent=pr.join('  ')||'No moves yet.';H.scrollTop=H.scrollHeight;
+  if(sig===chSig&&!force)return;chSig=sig;
+  const P=$('chpl');P.textContent='';
+  [['w','⬜ White'],['k','⬛ Black']].forEach(([f,l])=>{const p=CS[f],st=chStale(p),d=document.createElement('div');d.className='wrow';const a=document.createElement('span');
+    a.textContent=l+': '+(p?p.n+(p.id===CHID?' (you)':'')+(st?' (away)':''):'empty');d.append(a);
+    if((!p||st)&&!r){const b=document.createElement('button');b.className='op';b.textContent=st?'Take seat':'Sit here';b.onclick=()=>chSit(f);d.append(b)}P.append(d)});
+  const B=$('chbtn');B.textContent='';const mk=(t,fn)=>{const b=document.createElement('button');b.className='op';b.textContent=t;b.onclick=fn;B.append(b)};
+  mk('🔄 Flip board',()=>{chFlip=!chFlip;chUI(true);chDraw()});
+  if(r&&!CS.res&&CS.w&&CS.k)mk('🏳 Resign',chResign);
+  if(r&&CS.res)mk('♻ New game (swap colors)',chNewGame);
+  if(r)mk('🪑 Leave seat',chStand);
+  const PR=$('chpromo');PR.textContent='';PR.classList.toggle('hide',!chPend);
+  if(chPend)[['q','♕ Queen'],['r','♖ Rook'],['b','♗ Bishop'],['n','♘ Knight']].forEach(([k,t])=>{const b=document.createElement('button');b.className='op';b.textContent=t;
+    b.onclick=()=>{const mv=chLegal(chPos(CS)).find(m=>m.f===chPend.f&&m.t===chPend.t&&m.p===k);chPend=null;chSel=-1;chTg=[];if(mv)chMove(mv);else{chUI(true);chDraw()}};PR.append(b)})}
+function chClick(sq){if(chPend)return;const pos=chPos(CS),mine=chMyTurn();
+  if(chSel>=0&&chTg.includes(sq)){const ms=chLegal(pos).filter(m=>m.f===chSel&&m.t===sq);
+    if(ms.length>1){chPend={f:chSel,t:sq};chUI(true);chDraw();return}
+    if(ms.length){chSel=-1;chTg=[];chMove(ms[0]);return}}
+  const p=pos.b[sq];
+  if(mine&&p!=='.'&&chW(p)===(CS.t==='w')){chSel=sq;chTg=chLegal(pos).filter(m=>m.f===sq).map(m=>m.t)}else{chSel=-1;chTg=[]}
+  chDraw()}
+chCv.addEventListener('pointerdown',e=>{const r=chCv.getBoundingClientRect(),m=24,q=(480-2*m)/8,c=Math.floor(((e.clientX-r.left)/r.width*480-m)/q),rr=Math.floor(((e.clientY-r.top)/r.height*480-m)/q);
+  if(c<0||c>7||rr<0||rr>7)return;chClick(chFlip?(7-rr)*8+(7-c):rr*8+c)});
+$('chsx').onclick=closeModal;
+function chOpen(){chSel=-1;chTg=[];chPend=null;if(chRole())chFlip=chRole()==='b';chUI(true);chDraw()}
+setInterval(()=>{if(MODAL==='chs')chUI()},900);
 </script></body></html>
