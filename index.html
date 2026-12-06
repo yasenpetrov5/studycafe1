@@ -61,7 +61,7 @@ canvas{touch-action:none}
 <div class="card small help">WASD / arrows to walk · E to sit or stand · drag to look around</div>
 <button id="hideui">Hide UI</button>
 <div class="card small hide" id="hint"></div>
-<div id="emotes" class="card hide"><button class="em" data-e="0" title="Wave (1)">👋</button><button class="em" data-e="1" title="Thumbs up (2)">👍</button><button class="em" data-e="2" title="Stretch (3)">🥱</button><button class="em" data-e="3" title="Sip coffee (4)">☕</button></div>
+<div id="emotes" class="card hide"><button class="em" data-e="0" title="Wave (1)">👋</button><button class="em" data-e="1" title="Thumbs up (2)">👍</button><button class="em" data-e="2" title="Stretch (3)">🥱</button><button class="em" data-e="3" title="Sip coffee (4)">☕</button><button class="em" data-e="4" title="Griddy (5)">🕺</button></div>
 <div class="card hide" id="whop"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px"><b>Who’s here</b><button id="whox" class="op">✕</button></div><div id="wholist" class="small"></div></div>
 <div class="card hide" id="set"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px"><b>Settings</b><button id="setx" class="op">✕</button></div>
 <div class="crow2"><span>Volume</span><input type="range" id="svol" min="0" max="1" step=".05"></div>
@@ -419,18 +419,22 @@ function petFollow(pet,ox,oz,yaw,par,t,dt){const w=pet.userData.w||(pet.userData
   if(d>6){w.x=tx;w.z=tz}else if(d>.15){const sp=Math.min(d*3.5,4.6)*dt;w.x+=dx/d*sp;w.z+=dz/d*sp;w.ry=Math.atan2(dx,dz);by=Math.abs(Math.sin(t*13))*.07}
   if(par){const a=w.x-par.position.x,b=w.z-par.position.z,c=Math.cos(par.rotation.y),s=Math.sin(par.rotation.y);pet.position.set(a*c-b*s,by-par.position.y,a*s+b*c);pet.rotation.y=w.ry-par.rotation.y}else{pet.position.set(w.x,by,w.z);pet.rotation.y=w.ry}}
 // ---- emotes ----
-var EM=['👋','👍','🥱','☕'],EMD=[2.2,1.6,2,2.4],fx=[],emTex={};
+var EM=['👋','👍','🥱','☕','🕺'],EMD=[2.2,1.6,2,2.4,3.2],fx=[],emTex={};
 function anim(g,m,t){const lift=animBase(g,m,t),u=g.userData,e=u.em;if(u.cup)u.cup.visible=false;
   if(e){const k=t-e.t0;if(k>e.d)u.em=null;else{const L=u.arms[0],R=u.arms[1],set=(a,x,z)=>{a.rotation.x+=(x-a.rotation.x)*.35;a.rotation.z+=(z-a.rotation.z)*.35};
-    if(e.k===0)set(R,0,2.7+Math.sin(k*11)*.35);else if(e.k===1)set(R,-1.5,.25);else if(e.k===2){set(L,-.2,-2.9);set(R,-.2,2.9)}else{set(R,-2.35+Math.sin(k*3)*.08,.15);if(u.cup)u.cup.visible=true}}}
-  else[u.arms[0],u.arms[1]].forEach((a,i)=>a.rotation.z+=((i?.1:-.1)-a.rotation.z)*.3);
+    if(e.k===0)set(R,0,2.7+Math.sin(k*11)*.35);else if(e.k===1)set(R,-1.5,.25);else if(e.k===2){set(L,-.2,-2.9);set(R,-.2,2.9)}else if(e.k===3){set(R,-2.35+Math.sin(k*3)*.08,.15);if(u.cup)u.cup.visible=true}
+    else{const w=Math.sin(k*14),c=Math.cos(k*14),lg=u.legs;set(L,-.5+c*.45,-1.05-w*.3);set(R,-.5-c*.45,1.05-w*.3);
+      lg[0].rotation.z+=((w>0?-.55:-.12)-lg[0].rotation.z)*.4;lg[1].rotation.z+=((w<0?.55:.12)-lg[1].rotation.z)*.4;
+      lg[0].rotation.x+=((w>0?-.35:0)-lg[0].rotation.x)*.4;lg[1].rotation.x+=((w<0?-.35:0)-lg[1].rotation.x)*.4;
+      return lift+Math.abs(Math.sin(k*14))*.07}}}
+  else[u.arms[0],u.arms[1]].forEach((a,i)=>a.rotation.z+=((i?.1:-.1)-a.rotation.z)*.3);if(u.legs)u.legs.forEach(p=>p.rotation.z+=(0-p.rotation.z)*.3);
   return lift}
 function popFx(ch,x,y,z){let t=emTex[ch];if(!t){const c=document.createElement('canvas');c.width=c.height=128;const g=c.getContext('2d');g.font='96px serif';g.textAlign='center';g.textBaseline='middle';g.fillText(ch,64,70);t=emTex[ch]=new THREE.CanvasTexture(c)}
   const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:t,transparent:true,depthTest:false}));sp.scale.set(.9,.9,1);sp.position.set(x,y,z);sp.renderOrder=11;scene.add(sp);fx.push({sp,t0:clock.elapsedTime,y})}
 function updFx(){const t=clock.elapsedTime;for(let i=fx.length-1;i>=0;i--){const f=fx[i],k=(t-f.t0)/1.8;if(k>=1){scene.remove(f.sp);f.sp.material.dispose();fx.splice(i,1)}else{f.sp.position.y=f.y+k*1.1;f.sp.material.opacity=1-k*k}}}
 function playEmote(k){if(!me.on||performance.now()<(me.emCd||0))return;me.emCd=performance.now()+700;me.em=[k,Date.now()];meMesh.userData.em={k,t0:clock.elapsedTime,d:EMD[k]};popFx(EM[k],me.x,meMesh.position.y+3.2,me.z);sendPresence(true)}
 function playOn(body,k,g){body.userData.em={k,t0:clock.elapsedTime,d:EMD[k]||2};popFx(EM[k]||'✨',g.position.x,g.position.y+3.2,g.position.z)}
-addEventListener('keydown',e=>{if(e.target.tagName==='INPUT'||!me.on||!$('join').classList.contains('hide'))return;const n='1234'.indexOf(e.key);if(n>=0)playEmote(n)});
+addEventListener('keydown',e=>{if(e.target.tagName==='INPUT'||!me.on||!$('join').classList.contains('hide'))return;const n='12345'.indexOf(e.key);if(n>=0)playEmote(n)});
 document.querySelectorAll('#emotes [data-e]').forEach(b=>b.onclick=()=>playEmote(+b.dataset.e));
 // ---- who’s here, help ----
 function zoneOf(x){return x<-5?'Quiet zone':x>4?'Lounge':'Group tables'}
