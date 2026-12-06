@@ -48,6 +48,9 @@ canvas{touch-action:none}
 #knob{position:absolute;width:52px;height:52px;border-radius:50%;background:rgba(232,163,92,.85);left:34px;top:34px;pointer-events:none}
 #sitbtn{position:fixed;right:18px;bottom:calc(110px + env(safe-area-inset-bottom,0px));width:64px;height:64px;border-radius:50%;font-size:26px;z-index:3;touch-action:manipulation}
 @media (pointer:coarse){#chat{bottom:calc(165px + env(safe-area-inset-bottom,0px))}}
+#fpbtn{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(46px + env(safe-area-inset-bottom,0px));z-index:3;padding:4px 12px;font-size:13px;opacity:.85}
+#fpbtn.on{background:var(--acc);color:#2a1a10}
+body.uihid #fpbtn{display:none}
 #hideui{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(12px + env(safe-area-inset-bottom,0px));z-index:3;padding:4px 12px;font-size:13px;opacity:.85}
 .hide{display:none!important}
 </style></head><body>
@@ -58,8 +61,9 @@ canvas{touch-action:none}
     <div style="margin-top:6px;display:flex;gap:6px;justify-content:flex-end;flex-wrap:wrap"><button id="whobtn">👥 Who’s here</button><button id="helpbtn">🙋 Need help</button><button id="setbtn">⚙ Settings</button></div>
     <div style="margin-top:6px;display:flex;gap:6px;justify-content:flex-end;flex-wrap:wrap;align-items:center"><button id="snd">🔊 Ambience: Off</button><input type="range" id="vol" class="hide" min="0" max="1" step=".05" value=".5" title="Volume"><button id="edit">Customize</button><button id="leave">Leave café</button></div></div>
 </div>
-<div class="card small help">WASD / arrows to walk · E to sit or stand · drag to look around</div>
+<div class="card small help">WASD / arrows to walk · E to sit or stand · V first-person · drag to look around</div>
 <button id="hideui">Hide UI</button>
+<button id="fpbtn" title="Toggle first-person view (V)">👁 First person</button>
 <div class="card small hide" id="hint"></div>
 <div id="emotes" class="card hide"><button class="em" data-e="0" title="Wave (1)">👋</button><button class="em" data-e="1" title="Thumbs up (2)">👍</button><button class="em" data-e="2" title="Stretch (3)">🥱</button><button class="em" data-e="3" title="Sip coffee (4)">☕</button><button class="em" data-e="4" title="Griddy (5)">🕺</button></div>
 <div class="card hide" id="whop"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px"><b>Who’s here</b><button id="whox" class="op">✕</button></div><div id="wholist" class="small"></div></div>
@@ -67,6 +71,7 @@ canvas{touch-action:none}
 <div class="crow2"><span>Volume</span><input type="range" id="svol" min="0" max="1" step=".05"></div>
 <div class="crow2"><span>Camera</span><input type="range" id="sens" min=".3" max="2.5" step=".1"></div>
 <div class="crow2"><span>Graphics</span><button class="op" data-q="low">Low</button><button class="op" data-q="med">Medium</button><button class="op" data-q="high">High</button></div>
+<div class="crow2"><span>First-person view (V)</span><button class="op" data-fp="0">Off</button><button class="op" data-fp="1">On</button></div>
 <div class="crow2"><span>Touch controls</span><button class="op" data-j="auto">Auto</button><button class="op" data-j="on">On</button><button class="op" data-j="off">Off</button></div>
 <div class="small" id="focusinfo"></div></div>
 <div id="joy" class="hide"><div id="knob"></div></div><button id="sitbtn" class="card hide">🪑</button>
@@ -255,11 +260,19 @@ const me={x:0,z:8,yaw:0,color:0xe8a35c+Math.floor(Math.random()*0x2020),name:'',
 let meMesh=avatar(look);meMesh.position.set(me.x,0,me.z);
 const peerMesh=new Map();
 let room=null;
-const keys={};addEventListener('keydown',e=>{if(e.target.tagName!=='INPUT')keys[e.key.toLowerCase()]=1});addEventListener('keyup',e=>keys[e.key.toLowerCase()]=0);
-let camYaw=0,camPitch=.55,drag=false,lx=0,ly=0;
+const keys={};
+function clearKeys(){for(const k in keys)delete keys[k];if(typeof joy!=='undefined'){joy.x=joy.y=0;const kn=document.getElementById('knob');if(kn){kn.style.left=kn.style.top='34px'}}}
+addEventListener('keydown',e=>{if(e.target.tagName==='INPUT')return;keys[e.code]=1;if(e.metaKey)clearKeys()});
+addEventListener('keyup',e=>{delete keys[e.code];if(e.key==='Meta')clearKeys()});
+addEventListener('blur',clearKeys);
+document.addEventListener('visibilitychange',()=>{if(document.hidden)clearKeys()});
+addEventListener('focusin',e=>{if(e.target.tagName==='INPUT')clearKeys()});
+addEventListener('contextmenu',clearKeys);
+let camYaw=0,camPitch=.55,fpPitch=0,drag=false,lx=0,ly=0;
 ren.domElement.addEventListener('pointerdown',e=>{drag=true;lx=e.clientX;ly=e.clientY});
 addEventListener('pointerup',()=>drag=false);
-addEventListener('pointermove',e=>{if(!drag)return;camYaw-=(e.clientX-lx)*.006*SET.sens;camPitch=Math.max(.15,Math.min(1.2,camPitch+(e.clientY-ly)*.004*SET.sens));lx=e.clientX;ly=e.clientY});
+addEventListener('pointermove',e=>{if(!drag)return;camYaw-=(e.clientX-lx)*.006*SET.sens;if(SET.fp)fpPitch=Math.max(-1.3,Math.min(1.3,fpPitch-(e.clientY-ly)*.004*SET.sens));else camPitch=Math.max(.15,Math.min(1.2,camPitch+(e.clientY-ly)*.004*SET.sens));lx=e.clientX;ly=e.clientY});
+addEventListener('pointercancel',()=>drag=false);
 
 function zoneName(){return me.x<-5?'Quiet zone':me.x>4?'Lounge':'Group tables'}
 let lastSend=0;
@@ -343,7 +356,7 @@ window.__timerState=()=>({mode:T.mode,left:T.left,running:T.running});
 const clock=new THREE.Clock();
 function tick(){requestAnimationFrame(tick);const dt=Math.min(clock.getDelta(),.1);
   if(me.on&&$('join').classList.contains('hide')&&!document.activeElement.matches('input')){
-    let f=(keys.w||keys.arrowup?1:0)-(keys.s||keys.arrowdown?1:0),r=(keys.d||keys.arrowright?1:0)-(keys.a||keys.arrowleft?1:0);if(Math.hypot(joy.x,joy.y)>.25){f=-joy.y;r=joy.x}
+    let f=(keys.KeyW||keys.ArrowUp?1:0)-(keys.KeyS||keys.ArrowDown?1:0),r=(keys.KeyD||keys.ArrowRight?1:0)-(keys.KeyA||keys.ArrowLeft?1:0);if(Math.hypot(joy.x,joy.y)>.25){f=-joy.y;r=joy.x}
     me.mv=0;if((f||r)&&me.seat)stand();if(f||r){const sp=4.2*dt,sy=Math.sin(camYaw),cy=Math.cos(camYaw);
       const dx=(-sy*f+cy*r),dz=(-cy*f-sy*r);const n=Math.hypot(dx,dz)||1;
       {const nx=Math.max(-W/2+1,Math.min(W/2-1,me.x+dx/n*sp)),nz=Math.max(-D/2+2,Math.min(D/2-1,me.z+dz/n*sp)),st=blocked(me.x,me.z);if(st||!blocked(nx,me.z))me.x=nx;if(st||!blocked(me.x,nz))me.z=nz}
@@ -353,6 +366,8 @@ function tick(){requestAnimationFrame(tick);const dt=Math.min(clock.getDelta(),.
   updFx();meTag.position.set(meMesh.position.x,meMesh.position.y+2.7,meMesh.position.z);const pv=!$('join').classList.contains('hide');
   if(pv){const sm=innerWidth<700;cam.setViewOffset(innerWidth,innerHeight,sm?0:-innerWidth*.2,sm?-innerHeight*.2:0,innerWidth,innerHeight);const a=camYaw+clock.elapsedTime*.35;cam.position.set(me.x+Math.sin(a)*3.4,1.6,me.z+Math.cos(a)*3.4);meMesh.position.y=anim(meMesh,0,clock.elapsedTime)||0;if(mePet)petFollow(mePet,me.x,me.z,me.yaw,null,clock.elapsedTime,dt);cam.lookAt(me.x,1.05,me.z);ren.render(scene,cam);return}
   if(cam.view&&cam.view.enabled)cam.clearViewOffset();
+  const fp=!!(SET.fp&&me.on);meMesh.visible=me.on;if(fp)meMesh.visible=false;
+  if(fp){const cp=Math.cos(fpPitch),sy=Math.sin(camYaw),cy=Math.cos(camYaw);cam.position.set(me.x-sy*.12,meMesh.position.y+1.5,me.z-cy*.12);cam.lookAt(cam.position.x-sy*cp,cam.position.y+Math.sin(fpPitch),cam.position.z-cy*cp);ren.render(scene,cam);return}
   const cx=me.on?me.x:0,cz=me.on?me.z:2,d=9;
   cam.position.set(cx+Math.sin(camYaw)*d*Math.cos(camPitch),d*Math.sin(camPitch)+1.5,cz+Math.cos(camYaw)*d*Math.cos(camPitch));
   cam.lookAt(cx,1,cz);ren.render(scene,cam)}
@@ -446,13 +461,17 @@ function goTo(o){if(!me.on||!o)return;if(me.seat)stand();const tx=o.g.position.x
 $('whobtn').onclick=()=>{$('whop').classList.toggle('hide');renderWho()};$('whox').onclick=()=>$('whop').classList.add('hide');
 $('helpbtn').onclick=()=>{me.help=!me.help;$('helpbtn').classList.toggle('on',me.help);sendPresence(true)};
 // ---- settings + touch ----
-var SET={sens:1,q:'high',joy:'auto',vol:.5},joy={x:0,y:0};
+var SET={sens:1,q:'high',joy:'auto',vol:.5,fp:false},joy={x:0,y:0};
 try{const raw=localStorage.getItem('cafeSet');if(raw)Object.assign(SET,JSON.parse(raw));else if(matchMedia('(pointer:coarse)').matches)SET.q='med'}catch(e){}
 function saveSet(){try{localStorage.setItem('cafeSet',JSON.stringify(SET))}catch(e){}}
 function applyQ(){const q=SET.q;ren.setPixelRatio(q==='low'?.7:q==='med'?1:Math.min(devicePixelRatio,2));ren.setSize(innerWidth,innerHeight);const sh=q!=='low';ren.shadowMap.enabled=sh;sun.castShadow=sh;let n=0;ren.toneMapping=sh?THREE.ACESFilmicToneMapping:THREE.NoToneMapping;
   scene.traverse(o=>{if(o.isPointLight)o.visible=sh||(n++%2===0);if(o.material)[].concat(o.material).forEach(m=>m.needsUpdate=true)})}
-function syncSet(){document.querySelectorAll('#set [data-q]').forEach(b=>b.classList.toggle('on',b.dataset.q===SET.q));document.querySelectorAll('#set [data-j]').forEach(b=>b.classList.toggle('on',b.dataset.j===SET.joy));$('svol').value=SET.vol;$('sens').value=SET.sens;$('focusinfo').textContent='🍅 Focus time: '+Math.floor(fm())+' min'}
+function syncSet(){document.querySelectorAll('#set [data-q]').forEach(b=>b.classList.toggle('on',b.dataset.q===SET.q));document.querySelectorAll('#set [data-j]').forEach(b=>b.classList.toggle('on',b.dataset.j===SET.joy));document.querySelectorAll('#set [data-fp]').forEach(b=>b.classList.toggle('on',(b.dataset.fp==='1')===!!SET.fp));$('fpbtn').classList.toggle('on',!!SET.fp);$('svol').value=SET.vol;$('sens').value=SET.sens;$('focusinfo').textContent='🍅 Focus time: '+Math.floor(fm())+' min'}
 document.querySelectorAll('#set [data-q]').forEach(b=>b.onclick=()=>{SET.q=b.dataset.q;saveSet();applyQ();syncSet()});
+function setFP(v){SET.fp=!!v;if(SET.fp)fpPitch=0;saveSet();syncSet()}
+document.querySelectorAll('#set [data-fp]').forEach(b=>b.onclick=()=>setFP(b.dataset.fp==='1'));
+$('fpbtn').onclick=()=>setFP(!SET.fp);
+addEventListener('keydown',e=>{if(e.target.tagName!=='INPUT'&&me.on&&e.code==='KeyV')setFP(!SET.fp)});
 document.querySelectorAll('#set [data-j]').forEach(b=>b.onclick=()=>{SET.joy=b.dataset.j;saveSet();syncSet()});
 $('svol').oninput=()=>{SET.vol=+$('svol').value;$('vol').value=SET.vol;if(ambGain)ambGain.gain.value=SET.vol;saveSet()};
 $('sens').oninput=()=>{SET.sens=+$('sens').value;saveSet()};
@@ -460,9 +479,9 @@ $('setbtn').onclick=()=>{$('set').classList.toggle('hide');syncSet()};$('setx').
 $('vol').value=SET.vol;syncSet();if(SET.q!=='high')applyQ();
 {const el=$('joy'),kn=$('knob');let id=null;const mv=e=>{const r=el.getBoundingClientRect();let x=e.clientX-r.left-60,y=e.clientY-r.top-60;const d=Math.hypot(x,y),m=44;if(d>m){x*=m/d;y*=m/d}kn.style.left=(34+x)+'px';kn.style.top=(34+y)+'px';joy.x=x/m;joy.y=y/m};
   el.addEventListener('pointerdown',e=>{id=e.pointerId;try{el.setPointerCapture(id)}catch(x){}mv(e);e.preventDefault()});el.addEventListener('pointermove',e=>{if(e.pointerId===id)mv(e)});
-  const up=e=>{if(e.pointerId===id){id=null;joy.x=joy.y=0;kn.style.left=kn.style.top='34px'}};el.addEventListener('pointerup',up);el.addEventListener('pointercancel',up)}
+  const up=e=>{if(e.pointerId===id){id=null;joy.x=joy.y=0;kn.style.left=kn.style.top='34px'}};el.addEventListener('pointerup',up);el.addEventListener('pointercancel',up);el.addEventListener('lostpointercapture',up)}
 $('sitbtn').onclick=()=>toggleSeat();
-setInterval(()=>{const touch=SET.joy==='on'||(SET.joy==='auto'&&matchMedia('(pointer:coarse)').matches),act=me.on&&$('join').classList.contains('hide');$('joy').classList.toggle('hide',!(touch&&act));$('sitbtn').classList.toggle('hide',!(touch&&act));$('sitbtn').textContent=me.seat?'🧍':'🪑';$('emotes').classList.toggle('hide',!act);if(mePet)mePet.visible=meMesh.visible;if(!$('whop').classList.contains('hide'))renderWho()},400);
+setInterval(()=>{const touch=SET.joy==='on'||(SET.joy==='auto'&&matchMedia('(pointer:coarse)').matches),act=me.on&&$('join').classList.contains('hide');if(!(touch&&act)&&(joy.x||joy.y)){joy.x=joy.y=0}$('joy').classList.toggle('hide',!(touch&&act));$('sitbtn').classList.toggle('hide',!(touch&&act));$('sitbtn').textContent=me.seat?'🧍':'🪑';$('emotes').classList.toggle('hide',!act);if(mePet)mePet.visible=me.on;if(!$('whop').classList.contains('hide'))renderWho()},400);
 // ---- focus time unlocks ----
 setInterval(()=>{if(me.on&&T.running&&T.mode==='focus'){const b=fm();focusSec++;const a=fm();const N={ac:ACN,ht:HATN,pt:PETN};for(const k in LOCK)LOCK[k].forEach((m,i)=>{if(m>0&&b<m&&a>=m){addMsg('café','🎉 Unlocked: '+N[k][i]+'! Check Customize.',false);buildUI();uiSync()}});if(focusSec%10===0){try{localStorage.setItem('cafeFocus',focusSec)}catch(e){}}if(!$('set').classList.contains('hide'))syncSet()}},1000);
 // ---- hide UI ----
