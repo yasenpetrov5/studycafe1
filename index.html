@@ -65,9 +65,9 @@ body.uihid #fpbtn{display:none}
     <div style="margin-top:6px;display:flex;gap:6px;flex-wrap:wrap"><button id="go">Start</button><button id="rst">Reset</button><button id="swap">Break ⇄ Focus</button></div><div class="small" style="margin-top:6px">🪙 <b id="coins">0</b> coins</div></div>
   <div class="card" style="text-align:right"><div class="small" id="zone">Group tables</div><div class="small" id="who">1 studying</div><div class="small" id="vst"></div><div class="small">Room <b id="rcode">—</b> <button id="rcopy" style="padding:2px 8px;font-size:12px">Copy invite</button></div>
     <div style="margin-top:6px;display:flex;gap:6px;justify-content:flex-end;flex-wrap:wrap"><button id="whobtn">👥 Who’s here</button><button id="helpbtn">🙋 Need help</button><button id="setbtn">⚙ Settings</button></div>
-    <div style="margin-top:6px;display:flex;gap:6px;justify-content:flex-end;flex-wrap:wrap;align-items:center"><button id="snd">🔊 Ambience: Off</button><button id="mic" title="Proximity voice chat (M to mute/unmute)">🎤 Mic: Off</button><input type="range" id="vol" class="hide" min="0" max="1" step=".05" value=".5" title="Volume"><button id="edit">Customize</button><button id="leave">Leave café</button></div></div>
+    <div style="margin-top:6px;display:flex;gap:6px;justify-content:flex-end;flex-wrap:wrap;align-items:center"><button id="snd">🔊 Ambience: Off</button><button id="mus" title="Chill lo-fi music (N)">🎵 Music: Off</button><button id="mic" title="Proximity voice chat (M to mute/unmute)">🎤 Mic: Off</button><input type="range" id="vol" class="hide" min="0" max="1" step=".05" value=".5" title="Volume"><button id="edit">Customize</button><button id="leave">Leave café</button></div></div>
 </div>
-<div class="card small help">WASD / arrows to walk · Shift to sprint · E to sit or stand · F use arcade / coffee machine / chess table · M mic · V first-person · drag to look around</div>
+<div class="card small help">WASD / arrows to walk · Shift to sprint · E to sit or stand · F use arcade / coffee machine / chess table · M mic · N music · V first-person · drag to look around</div>
 <button id="hideui">Hide UI</button>
 <button id="fpbtn" title="Toggle first-person view (V)">👁 First person</button>
 <div class="card small hide" id="hint"></div>
@@ -386,7 +386,7 @@ async function joinCafe(){
   sendPresence(true);if(room)refreshPeers();
 }
 function leaveCafe(){
-  chLeaveExit();me.on=false;me.seat=null;me.help=false;$('helpbtn').classList.remove('on');meMesh.visible=false;$('chat').classList.add('hide');$('hint').classList.add('hide');setAmb(0);dropRoom();if(window.stopVoice)stopVoice();
+  chLeaveExit();me.on=false;me.seat=null;me.help=false;$('helpbtn').classList.remove('on');meMesh.visible=false;$('chat').classList.add('hide');$('hint').classList.add('hide');setAmb(0);musicSet(false);dropRoom();if(window.stopVoice)stopVoice();
   if(room)room.presence({name:null,x:null,z:null,c:null,s:null,yw:null,lk:null,tk:null,hp:null,em:null}).catch(()=>{});
   for(const o of peerMesh.values())scene.remove(o.g);peerMesh.clear();
   $('who').textContent='0 studying';$('left').classList.remove('hide')}
@@ -881,4 +881,40 @@ chCv.addEventListener('pointerdown',e=>{const r=chCv.getBoundingClientRect(),m=2
 $('chsx').onclick=closeModal;
 function chOpen(){chSel=-1;chTg=[];chPend=null;if(chRole())chFlip=chRole()==='b';chUI(true);chDraw()}
 setInterval(()=>{if(MODAL==='chs')chUI()},900);
+
+// ---- chill lo-fi music (generated live with Web Audio, toggle with the button or N) ----
+const MU={on:false,out:null,send:null,timer:null,next:0,step:0,bar:0,nb:null};
+const MU_BPM=72,MU_STEP=60/MU_BPM/2;
+const MU_CH=[[53,57,60,64],[52,55,59,62],[50,53,57,64],[48,52,55,59]],MU_BASS=[41,40,38,36],MU_PENT=[60,62,64,67,69,72,74];
+const mtof=n=>440*Math.pow(2,(n-69)/12);
+function muInit(c){if(MU.out)return;
+  MU.out=c.createGain();MU.out.gain.value=0;MU.out.connect(c.destination);
+  const dl=c.createDelay(1);dl.delayTime.value=MU_STEP*3;const fb=c.createGain();fb.gain.value=.35;const lp=c.createBiquadFilter();lp.type='lowpass';lp.frequency.value=1800;
+  MU.send=c.createGain();MU.send.gain.value=.3;MU.send.connect(dl);dl.connect(lp);lp.connect(fb);fb.connect(dl);lp.connect(MU.out);
+  const n=c.sampleRate*2,b=c.createBuffer(1,n,c.sampleRate),d=b.getChannelData(0);for(let i=0;i<n;i++)d[i]=Math.random()*2-1;MU.nb=b}
+function muTone(c,f,t,dur,type,vol,cut,send){const o=c.createOscillator(),o2=c.createOscillator(),g=c.createGain(),lp=c.createBiquadFilter();
+  o.type=type;o2.type='sine';o.frequency.value=f;o2.frequency.value=f*2;o.detune.value=(Math.random()-.5)*14;o2.detune.value=(Math.random()-.5)*14;
+  lp.type='lowpass';lp.frequency.value=cut;g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(vol,t+.03);g.gain.exponentialRampToValueAtTime(.0001,t+dur);
+  const g2=c.createGain();g2.gain.value=.25;o.connect(lp);o2.connect(g2);g2.connect(lp);lp.connect(g);g.connect(MU.out);if(send){const s=c.createGain();s.gain.value=send;g.connect(s);s.connect(MU.send)}
+  o.start(t);o2.start(t);o.stop(t+dur+.05);o2.stop(t+dur+.05)}
+function muNoise(c,t,dur,type,freq,vol){const s=c.createBufferSource();s.buffer=MU.nb;const f=c.createBiquadFilter();f.type=type;f.frequency.value=freq;const g=c.createGain();
+  g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.0001,t+dur);s.connect(f);f.connect(g);g.connect(MU.out);s.start(t,Math.random());s.stop(t+dur+.02)}
+function muStep(c,t,st,bar){const ch=MU_CH[bar%4],sw=st%2?MU_STEP*.18:0,tt=t+sw;
+  if(st===0){ch.forEach((n,i)=>muTone(c,mtof(n),tt+i*.035,MU_STEP*7.5,'triangle',.07,1300,.35));muTone(c,mtof(MU_BASS[bar%4]),tt,MU_STEP*3.5,'sine',.22,400,0)}
+  if(st===5)muTone(c,mtof(MU_BASS[bar%4]+(bar%2?7:0)),tt,MU_STEP*2.5,'sine',.18,400,0);
+  if(st===0||st===5){const o=c.createOscillator(),g=c.createGain();o.frequency.setValueAtTime(130,tt);o.frequency.exponentialRampToValueAtTime(42,tt+.14);g.gain.setValueAtTime(.35,tt);g.gain.exponentialRampToValueAtTime(.0001,tt+.22);o.connect(g);g.connect(MU.out);o.start(tt);o.stop(tt+.25)}
+  if(st===4)muNoise(c,tt,.13,'bandpass',1800,.09);
+  if(st%2===0)muNoise(c,tt,.04,'highpass',7000,.035);
+  if(Math.random()<.3)muNoise(c,t+Math.random()*MU_STEP,.012,'highpass',3000,.03);
+  if(st!==0&&Math.random()<.32){const n=MU_PENT[(Math.random()*MU_PENT.length)|0]+(Math.random()<.2?12:0);muTone(c,mtof(n),tt,MU_STEP*3,'sine',.06,2200,.5)}}
+function muTick(){const c=vctx();if(!c||!MU.on)return;
+  while(MU.next<c.currentTime+.4){muStep(c,MU.next,MU.step,MU.bar);MU.next+=MU_STEP;if(++MU.step>=8){MU.step=0;MU.bar++}}}
+function muLevel(){return .55*(.25+SET.vol)}
+function musicSet(on){const c=on?vctx():VC.ctx;MU.on=!!on&&!!c;$('mus').textContent='🎵 Music: '+(MU.on?'On':'Off');$('mus').classList.toggle('on',MU.on);
+  clearInterval(MU.timer);
+  if(MU.on){muInit(c);MU.next=c.currentTime+.1;MU.step=0;MU.bar=0;MU.out.gain.cancelScheduledValues(c.currentTime);MU.out.gain.setTargetAtTime(muLevel(),c.currentTime,.3);MU.timer=setInterval(muTick,100);muTick()}
+  else if(MU.out&&c)MU.out.gain.setTargetAtTime(0,c.currentTime,.15)}
+$('mus').onclick=()=>musicSet(!MU.on);
+addEventListener('keydown',e=>{if(e.target.tagName==='INPUT'||!me.on||!$('join').classList.contains('hide')||e.repeat)return;if(e.key.toLowerCase()==='n')musicSet(!MU.on)});
+setInterval(()=>{if(MU.on&&MU.out&&VC.ctx)MU.out.gain.setTargetAtTime(muLevel(),VC.ctx.currentTime,.2)},400);
 </script></body></html>
