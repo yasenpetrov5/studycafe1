@@ -22,6 +22,8 @@ button:disabled{opacity:.45;cursor:not-allowed}
 .help{position:fixed;left:12px;bottom:calc(12px + env(safe-area-inset-bottom,0px))}
 .ov{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:rgba(20,12,6,.78);z-index:5;text-align:center;padding:20px}
 .ov .card{max-width:340px}
+.ov{overflow:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
+.ov>.card{margin:auto}
 input{font:inherit;padding:8px 10px;border-radius:8px;border:1px solid var(--acc);background:#1b110a;color:var(--fg);width:80%;margin:10px 0}
 #chat{position:fixed;left:12px;bottom:calc(56px + env(safe-area-inset-bottom,0px));width:min(320px,calc(100vw - 24px));padding:8px}
 #clog{max-height:130px;overflow-y:auto;margin-bottom:6px;word-break:break-word}
@@ -56,7 +58,7 @@ body.uihid #fpbtn{display:none}
 .hide{display:none!important}
 #act{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(84px + env(safe-area-inset-bottom,0px));z-index:3;font-size:15px;padding:8px 16px;white-space:nowrap}
 @keyframes bump{50%{transform:scale(1.6);color:#f2d16b}}.bump{display:inline-block;animation:bump .6s}
-#pong{position:static;inset:auto;width:100%;height:auto;border:2px solid #2ad4ff;border-radius:8px;background:#0b0620;touch-action:none;box-shadow:0 0 18px rgba(42,212,255,.35)}
+#pong{position:static;inset:auto;display:block;margin:0 auto;width:min(100%,calc((100vh - 190px)*1.6));width:min(100%,calc((100dvh - 190px)*1.6));min-width:200px;height:auto;touch-action:none;-webkit-user-select:none;user-select:none;border:2px solid #2ad4ff;border-radius:8px;background:#0b0620;touch-action:none;box-shadow:0 0 18px rgba(42,212,255,.35)}
 #chcv{position:static;inset:auto;display:block;margin:0 auto;width:min(100%,max(240px,calc(100vh - 330px)));height:auto;border:2px solid var(--acc);border-radius:8px;touch-action:none;cursor:pointer}
 #chhist{max-height:56px;overflow-y:auto;margin-top:6px;text-align:left;word-break:break-word}
 textarea{font:inherit;width:100%;box-sizing:border-box;padding:8px 10px;border-radius:8px;border:1px solid var(--acc);background:#1b110a;color:var(--fg);resize:vertical}
@@ -88,7 +90,7 @@ textarea{font:inherit;width:100%;box-sizing:border-box;padding:8px 10px;border-r
 <div class="crow2"><span>Fire sound</span><button class="op" data-fs="1">On</button><button class="op" data-fs="0">Off</button></div>
 <div class="small" id="focusinfo"></div></div>
 <button id="act" class="card hide"></button>
-<div class="ov hide" id="arc"><div class="card" style="max-width:520px;width:min(520px,94vw)">
+<div class="ov hide" id="arc"><div class="card" style="max-width:520px;width:min(520px,94vw);box-sizing:border-box">
   <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:4px"><b style="font-size:20px">🕹 Café Pong</b><span>🪙 <b class="coinv">0</b></span><button class="op" id="arcx">✕</button></div>
   <p class="small" id="arcmsg" style="margin:4px 0 8px"></p>
   <canvas id="pong" width="480" height="300"></canvas>
@@ -131,7 +133,7 @@ const scene=new THREE.Scene();scene.background=new THREE.Color(0x2a1d14);scene.f
 const cam=new THREE.PerspectiveCamera(60,innerWidth/innerHeight,.1,100);
 const ren=new THREE.WebGLRenderer({antialias:true});ren.setSize(innerWidth,innerHeight);ren.setPixelRatio(Math.min(devicePixelRatio,2));
 ren.shadowMap.enabled=true;ren.shadowMap.type=THREE.PCFSoftShadowMap;ren.toneMapping=THREE.ACESFilmicToneMapping;ren.toneMappingExposure=1.3;document.body.prepend(ren.domElement);
-addEventListener('resize',()=>{cam.aspect=innerWidth/innerHeight;cam.updateProjectionMatrix();ren.setSize(innerWidth,innerHeight)});
+const onResize=()=>{cam.aspect=innerWidth/innerHeight;cam.updateProjectionMatrix();ren.setSize(innerWidth,innerHeight)};addEventListener('resize',onResize);addEventListener('orientationchange',()=>setTimeout(onResize,250));if(window.visualViewport)visualViewport.addEventListener('resize',onResize);
 
 const M=(c,o={})=>new THREE.MeshStandardMaterial(Object.assign({color:c,roughness:.8},o));
 function box(w,h,d,c,x,y,z,o){const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),M(c,o));m.position.set(x,y,z);m.castShadow=m.receiveShadow=true;scene.add(m);return m}
@@ -358,10 +360,14 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden)clearKeys()
 addEventListener('focusin',e=>{if(e.target.tagName==='INPUT')clearKeys()});
 addEventListener('contextmenu',clearKeys);
 let camYaw=0,camPitch=.55,fpPitch=0,drag=false,lx=0,ly=0;
-ren.domElement.addEventListener('pointerdown',e=>{drag=true;lx=e.clientX;ly=e.clientY});
-addEventListener('pointerup',()=>drag=false);
-addEventListener('pointermove',e=>{if(!drag)return;camYaw-=(e.clientX-lx)*.006*SET.sens;if(SET.fp)fpPitch=Math.max(-1.3,Math.min(1.3,fpPitch-(e.clientY-ly)*.004*SET.sens));else camPitch=Math.max(.15,Math.min(1.2,camPitch+(e.clientY-ly)*.004*SET.sens));lx=e.clientX;ly=e.clientY});
-addEventListener('pointercancel',()=>drag=false);
+let camPtr=null;
+ren.domElement.addEventListener('pointerdown',e=>{if(camPtr!==null||MODAL)return;camPtr=e.pointerId;drag=true;lx=e.clientX;ly=e.clientY;try{ren.domElement.setPointerCapture(e.pointerId)}catch(x){}});
+const camEnd=e=>{if(e.pointerId===camPtr){camPtr=null;drag=false}};
+addEventListener('pointerup',camEnd);
+addEventListener('pointercancel',camEnd);
+addEventListener('lostpointercapture',camEnd);
+addEventListener('pointermove',e=>{if(!drag||e.pointerId!==camPtr)return;const dx=e.clientX-lx,dy=e.clientY-ly;lx=e.clientX;ly=e.clientY;camYaw-=dx*.006*SET.sens;if(SET.fp)fpPitch=Math.max(-1.3,Math.min(1.3,fpPitch-dy*.004*SET.sens));else camPitch=Math.max(.15,Math.min(1.2,camPitch+dy*.004*SET.sens))});
+addEventListener('blur',()=>{camPtr=null;drag=false});
 
 function walkable(x,z){
   if(x>=-W/2+1&&x<=W/2-1&&z>=-D/2+2&&z<=D/2-1)return true; // indoors
@@ -702,7 +708,7 @@ const pc=$('pong'),pg=pc.getContext('2d'),clampv=(v,a,b)=>Math.max(a,Math.min(b,
 function pongServe(dir){PG.ball={x:PW/2,y:PH/2,vx:dir*250,vy:(Math.random()*2-1)*130,sp:250};PG.hold=.8;PG.aimErr=(Math.random()-.5)*30}
 function pongReset(){PG.st='ready';PG.s=[0,0];PG.py=PG.ay=PH/2;PG.ty=null;PG.k={};pongServe(1);
   $('arcgo').textContent='Start game';$('arcgo').classList.remove('hide');
-  $('arcmsg').textContent='First to '+WIN+' points wins 🪙 '+REWARD+'. Move with W/S or ↑/↓, or drag on the screen.';
+  $('arcmsg').textContent='First to '+WIN+' points wins 🪙 '+REWARD+'. Move with W/S or ↑/↓, or drag your finger on the screen.';
   cancelAnimationFrame(PG.raf);PG.last=performance.now();PG.raf=requestAnimationFrame(pongLoop)}
 function pongStop(){cancelAnimationFrame(PG.raf);PG.st='ready';PG.k={}}
 function pongStart(){if(PG.st==='play')return;PG.s=[0,0];PG.py=PG.ay=PH/2;PG.st='play';pongServe(Math.random()<.5?1:-1);
@@ -740,8 +746,8 @@ function pongDraw(){const g=pg,b=PG.ball;g.fillStyle='#0b0620';g.fillRect(0,0,PW
     g.fillText(PG.st==='over'?(won?'YOU WIN!':'GAME OVER'):'READY?',PW/2,PH/2+12)}}
 function pongLoop(t){PG.raf=requestAnimationFrame(pongLoop);const dt=Math.min((t-PG.last)/1000,.05);PG.last=t;if(PG.st==='play')pongUpdate(dt);pongDraw()}
 function pongPos(e){const r=pc.getBoundingClientRect();PG.ty=(e.clientY-r.top)/r.height*PH}
-pc.addEventListener('pointerdown',e=>{pongPos(e);try{pc.setPointerCapture(e.pointerId)}catch(x){}});
-pc.addEventListener('pointermove',e=>{if(e.pointerType==='mouse'||e.buttons)pongPos(e)});
+pc.addEventListener('pointerdown',e=>{e.preventDefault();pongPos(e);try{pc.setPointerCapture(e.pointerId)}catch(x){}});
+pc.addEventListener('pointermove',e=>{if(e.pointerType==='mouse'||e.buttons||pc.hasPointerCapture(e.pointerId))pongPos(e)});
 setCoins(COINS);
 
 // ---- chess table (two players, synced through the room) ----
