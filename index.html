@@ -87,6 +87,9 @@ textarea{font:inherit;width:100%;box-sizing:border-box;padding:8px 10px;border-r
 #unotbl{display:flex;justify-content:center;align-items:center;gap:18px;margin:10px 0;flex-wrap:wrap}
 #unopick{display:flex;gap:8px;justify-content:center;align-items:center;flex-wrap:wrap;margin:6px 0}
 #unopick .cb{width:48px;height:48px;border-radius:50%;border:3px solid #fff;cursor:pointer;padding:0}
+#micfab{position:fixed;right:18px;bottom:calc(190px + env(safe-area-inset-bottom,0px));width:56px;height:56px;border-radius:50%;font-size:24px;z-index:3;touch-action:manipulation;padding:0;-webkit-tap-highlight-color:transparent}
+#micfab.live{background:var(--acc);color:#2a1a10}#micfab.muted{background:#a33a2e;color:#fff}
+#micfab.talk{box-shadow:0 0 0 4px rgba(120,220,140,.9)}
 </style></head><body>
 <div class="hud" id="hud">
   <div class="card"><div id="time">25:00</div><div class="small" id="mode">Focus session</div><input id="task" maxlength="28" placeholder="Task: e.g. Calculus ch. 4" style="width:100%;box-sizing:border-box;margin:6px 0 0;padding:5px 8px;font-size:13px">
@@ -95,7 +98,8 @@ textarea{font:inherit;width:100%;box-sizing:border-box;padding:8px 10px;border-r
     <div style="margin-top:6px;display:flex;gap:6px;justify-content:flex-end;flex-wrap:wrap"><button id="whobtn">👥 Who’s here</button><button id="helpbtn">🙋 Need help</button><button id="tdbtn">📋 Tasks</button><button id="setbtn">⚙ Settings</button></div>
     <div style="margin-top:6px;display:flex;gap:6px;justify-content:flex-end;flex-wrap:wrap;align-items:center"><button id="snd">🔊 Ambience: Off</button><button id="mus" title="Chill lo-fi music (N)">🎵 Music: Off</button><button id="mic" title="Proximity voice chat (M to mute/unmute)">🎤 Mic: Off</button><input type="range" id="vol" class="hide" min="0" max="1" step=".05" value=".5" title="Volume"><button id="edit">Customize</button><button id="leave">Leave café</button></div></div>
 </div>
-<div class="card small help">WASD / arrows to walk · Shift to sprint · E to sit or stand · F use arcade / coffee / chess / Uno / desk pad / fireplace · T tasks · M mic · N music · V first-person · drag to look around</div>
+<div class="card small help">WASD / arrows to walk · Shift to sprint · E to sit or stand · F use arcade / coffee / chess / Uno / desk pad / fireplace · T tasks · M mic (🎤 button on phones) · N music · V first-person · drag to look around</div>
+<button id="micfab" class="hide" aria-label="Voice chat: off" title="Voice chat">🎤</button>
 <button id="hideui">Hide UI</button>
 <button id="fpbtn" title="Toggle first-person view (V)">👁 First person</button>
 <div class="card small hide" id="hint"></div>
@@ -663,7 +667,8 @@ tick();
 // Everyone in the room can hear you, but volume fades with distance (and is muffled through the shop wall).
 const VC={ctx:null,mic:null,nodes:new Map(),FULL:2.5,MAX:13};
 function vctx(){if(!VC.ctx){try{VC.ctx=new (window.AudioContext||window.webkitAudioContext)()}catch(e){return null}}if(VC.ctx.state==='suspended')VC.ctx.resume().catch(()=>{});return VC.ctx}
-['pointerdown','keydown'].forEach(ev=>addEventListener(ev,()=>{if(VC.nodes.size||VC.mic)vctx()},{passive:true}));
+['pointerdown','keydown','touchend','click'].forEach(ev=>addEventListener(ev,()=>{if(VC.nodes.size||VC.mic)vctx()},{passive:true}));
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&(VC.nodes.size||VC.mic))vctx()});
 function vDrop(id){const n=VC.nodes.get(id);if(!n)return;try{n.src.disconnect();n.gain.disconnect();n.pan.disconnect();n.an.disconnect()}catch(e){}try{n.el.srcObject=null}catch(e){}VC.nodes.delete(id)}
 window.__onVoiceLeave=vDrop;
 window.__onVoice=(stream,id)=>{
@@ -673,18 +678,23 @@ window.__onVoice=(stream,id)=>{
   const src=c.createMediaStreamSource(stream),gain=c.createGain(),an=c.createAnalyser(),pan=c.createStereoPanner?c.createStereoPanner():c.createGain();
   an.fftSize=512;gain.gain.value=0;src.connect(an);src.connect(gain);gain.connect(pan);pan.connect(c.destination);
   VC.nodes.set(id,{el,src,gain,pan,an,buf:new Uint8Array(an.fftSize)})};
-function micUI(){const b=$('mic');if(!VC.mic)b.textContent='🎤 Mic: Off';else b.textContent=VC.mic.getAudioTracks()[0].enabled?'🎤 Mic: On':'🔇 Mic: Muted'}
+function micUI(){const b=$('mic'),f=$('micfab');let st=0;if(VC.mic)st=VC.mic.getAudioTracks()[0].enabled?1:2;
+  b.textContent=st===0?'🎤 Mic: Off':st===1?'🎤 Mic: On':'🔇 Mic: Muted';
+  f.textContent=st===2?'🔇':'🎤';f.classList.toggle('live',st===1);f.classList.toggle('muted',st===2);
+  const lb=st===0?'Voice chat: off. Tap to turn on your microphone':st===1?'Microphone on. Tap to mute':'Microphone muted. Tap to unmute';f.title=lb;f.setAttribute('aria-label',lb)}
 async function toggleMic(){
+  vctx(); // must be created/resumed inside the tap for iOS and Android Chrome
   if(!VC.mic){
     if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){addMsg('café','Voice chat needs a secure (https) page and a browser with microphone support.',false);return}
     try{VC.mic=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:true},video:false})}
     catch(e){VC.mic=null;addMsg('café','Could not access your microphone. Allow mic permission for this page to use voice chat.',false);micUI();return}
-    vctx();window.__voiceStream=VC.mic;if(room)room.addStream(VC.mic);
-    addMsg('café','🎤 Mic on. People near you can hear you; press M to mute.',false)}
+    vctx();try{if(navigator.audioSession)navigator.audioSession.type='play-and-record'}catch(e){}window.__voiceStream=VC.mic;if(room)room.addStream(VC.mic);
+    addMsg('café',matchMedia('(pointer:coarse)').matches?'🎤 Mic on. People near you can hear you; tap the 🎤 button to mute.':'🎤 Mic on. People near you can hear you; press M to mute.',false)}
   else{const t=VC.mic.getAudioTracks()[0];t.enabled=!t.enabled}
   micUI()}
-window.stopVoice=()=>{if(VC.mic){VC.mic.getTracks().forEach(t=>t.stop());VC.mic=null}window.__voiceStream=null;for(const id of [...VC.nodes.keys()])vDrop(id);micUI();$('vst').textContent=''};
-$('mic').onclick=toggleMic;
+window.stopVoice=()=>{if(VC.mic){VC.mic.getTracks().forEach(t=>t.stop());VC.mic=null}try{if(navigator.audioSession)navigator.audioSession.type='auto'}catch(e){}window.__voiceStream=null;for(const id of [...VC.nodes.keys()])vDrop(id);micUI();$('vst').textContent=''};
+$('mic').onclick=toggleMic;$('micfab').onclick=toggleMic;micUI();
+setInterval(()=>{const touch=SET.joy==='on'||(SET.joy==='auto'&&matchMedia('(pointer:coarse)').matches);$('micfab').classList.toggle('hide',!(touch&&me.on&&$('join').classList.contains('hide')))},400);
 addEventListener('keydown',e=>{if(e.target.tagName==='INPUT'||!me.on||!$('join').classList.contains('hide'))return;if(e.key.toLowerCase()==='m')toggleMic()});
 setInterval(()=>{
   if(!VC.nodes.size){$('vst').textContent=VC.mic?'':'';return}
@@ -699,7 +709,7 @@ setInterval(()=>{
     if(n.pan.pan)n.pan.pan.setTargetAtTime(pn,c.currentTime,.08);
     n.an.getByteTimeDomainData(n.buf);let m=0;for(let i=0;i<n.buf.length;i++){const v=(n.buf[i]-128)/128;m+=v*v}
     if(g>.03&&Math.sqrt(m/n.buf.length)>.02&&o)talking.push(o.nm||'Someone')}
-  $('vst').textContent=talking.length?'🎙 '+talking.join(', '):''},100);
+  $('vst').textContent=talking.length?'🎙 '+talking.join(', '):'';$('micfab').classList.toggle('talk',talking.length>0)},100);
 
 // ---- coins, arcade (Café Pong) & coffee machine ----
 var COINS=0;try{COINS=Math.max(0,parseInt(localStorage.getItem('cafeCoins'))||0)}catch(e){}
