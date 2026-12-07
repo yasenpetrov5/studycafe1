@@ -357,12 +357,10 @@ function chair(x,z,ry){const g=new THREE.Group();
 const DESKS=[];function desk(x,z){DESKS.push({x,z});box(2,.1,1.1,0xffffff,x,1,z,{map:deskT,roughness:.45});obB(x,z,1,.55);[[-.9,-.45],[.9,-.45],[-.9,.45],[.9,.45]].forEach(l=>box(.08,1,.08,0x3b2314,x+l[0],.5,z+l[1]));
   box(.7,.03,.5,0xf4f0e8,x,1.07,z);box(.5,.35,.04,0x30343a,x+.4,1.25,z-.3);cyl(.06,.1,0xffffff,x-.65,1.1,z+.2);cyl(.05,.01,0x3b1f10,x-.65,1.155,z+.2);box(.32,.05,.23,[0xb5483a,0x3a6ea5,0x4a8a5a,0x8a5ab5][(Math.random()*4)|0],x-.55,1.1,z-.15);chair(x,z+1.1,Math.PI)}
 [-10,-7].forEach(x=>[-4,-.5,3,6].forEach(z=>desk(x,z)));
-label('Quiet zone',-8.5,-6,.05,4);
 function round(x,z){cyl(1.6,.1,0xffffff,x,1,z,{map:deskT,roughness:.45});obC(x,z,1.6);cyl(.12,1,0x3b2314,x,.5,z);
   for(let i=0;i<5;i++){const a=i*Math.PI*2/5;chair(x+Math.sin(a)*2.2,z+Math.cos(a)*2.2,a+Math.PI)}
   box(.6,.03,.45,0xf4f0e8,x+.5,1.07,z);cyl(.12,.2,0xffffff,x-.4,1.15,z+.3)}
 round(-2,0);round(3,0);round(0,5.5);
-label('Group tables',.5,2.6,.05,4);
 // lounge
 box(12,.03,8,0xffffff,8.5,.015,0,{map:rugT,roughness:1});
 function sofa(x,z,ry){const g=new THREE.Group();
@@ -373,7 +371,6 @@ function sofa(x,z,ry){const g=new THREE.Group();
   const pl=new THREE.Mesh(new THREE.BoxGeometry(.5,.5,.14),M(0xe8a35c,{map:fabT,roughness:1}));pl.position.set(-1.1,.95,-.2);pl.rotation.z=.3;g.add(pl);obB(x,z,Math.abs(Math.cos(ry))*1.75+Math.abs(Math.sin(ry))*.6,Math.abs(Math.sin(ry))*1.75+Math.abs(Math.cos(ry))*.6);
   g.position.set(x,0,z);g.rotation.y=ry;g.traverse(o=>o.castShadow=true);scene.add(g)}
 sofa(9,-3.5,0);sofa(9,3.5,Math.PI);sofa(11.8,0,-Math.PI/2);cyl(1,.1,0x4a2f1b,8.5,.55,0);obC(8.5,0,1);cyl(.1,.5,0x3b2314,8.5,.27,0);
-label('Lounge',9,-5.5,.05,3);
 
 // ---- outdoor patio seating ----
 {const dk=0x3b2314,ST=[[-7,13.5],[-1,13.5],[8,13.5]];
@@ -385,7 +382,7 @@ label('Lounge',9,-5.5,.05,3);
   // bench along the shopfront + planters
   box(2.4,.1,.6,0xffffff,-9.2,.5,9.7,{map:deskT,roughness:.6});box(2.4,.5,.08,dk,-9.2,.8,9.45);[-1,1].forEach(d=>box(.1,.5,.5,dk,-9.2+d*1.0,.25,9.7));seats.push({x:-9.2,z:9.8,ry:0,ex:-9.2,ez:11.2});obB(-9.2,9.7,1.2,.35);
   [[-3.5,9.6],[10,9.6]].forEach(([x,z])=>{box(1.2,.5,.5,0xffffff,x,.25,z,{map:woodT,roughness:.8});for(let i=0;i<5;i++){const m=new THREE.Mesh(new THREE.SphereGeometry(.22,8,6),M(0x3f7d3a+i*0x050500,{roughness:.9}));m.position.set(x-.4+i*.2,.62,z);scene.add(m)}obB(x,z,.6,.25)});
-  label('Patio',3,16.4,.05,3)}
+  }
 // local player + peers
 function avatarOld(hex){const g=new THREE.Group();const m=M(hex);
   const b=new THREE.Mesh(new THREE.CylinderGeometry(.28,.35,.9,14),m);b.position.y=.65;b.castShadow=true;g.add(b);
