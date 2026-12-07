@@ -64,15 +64,22 @@ body.uihid #fpbtn{display:none}
 textarea{font:inherit;width:100%;box-sizing:border-box;padding:8px 10px;border-radius:8px;border:1px solid var(--acc);background:#1b110a;color:var(--fg);resize:vertical}
 #set{max-height:88vh;overflow:auto}
 #fcard{min-height:130px;display:flex;align-items:center;justify-content:center;text-align:center;padding:14px;border:1px solid var(--acc);border-radius:12px;background:rgba(0,0,0,.25);cursor:pointer;word-break:break-word;user-select:none}
+.trow{display:flex;align-items:center;gap:8px;padding:7px 0;border-top:1px solid rgba(232,163,92,.2)}
+.trow input[type=checkbox]{width:22px;height:22px;margin:0;padding:0;flex:none;accent-color:var(--acc);cursor:pointer}
+.trow .tt{flex:1;word-break:break-word;font-size:15px}
+.trow.done .tt{text-decoration:line-through;opacity:.5}
+.tdue{font-size:12px;white-space:nowrap;opacity:.8;text-align:right}
+.tdue.over{color:#ff8a76;opacity:1}.tdue.today{color:#f2d16b;opacity:1}
+#tdl{max-height:50vh;overflow-y:auto;margin-top:8px}
 </style></head><body>
 <div class="hud" id="hud">
   <div class="card"><div id="time">25:00</div><div class="small" id="mode">Focus session</div><input id="task" maxlength="28" placeholder="Task: e.g. Calculus ch. 4" style="width:100%;box-sizing:border-box;margin:6px 0 0;padding:5px 8px;font-size:13px">
     <div style="margin-top:6px;display:flex;gap:6px;flex-wrap:wrap"><button id="go">Start</button><button id="rst">Reset</button><button id="swap">Break ⇄ Focus</button></div><div class="small" style="margin-top:6px">🪙 <b id="coins">0</b> coins</div></div>
   <div class="card" style="text-align:right"><div class="small" id="zone">Group tables</div><div class="small" id="who">1 studying</div><div class="small" id="vst"></div><div class="small">Room <b id="rcode">—</b> <button id="rcopy" style="padding:2px 8px;font-size:12px">Copy invite</button></div>
-    <div style="margin-top:6px;display:flex;gap:6px;justify-content:flex-end;flex-wrap:wrap"><button id="whobtn">👥 Who’s here</button><button id="helpbtn">🙋 Need help</button><button id="setbtn">⚙ Settings</button></div>
+    <div style="margin-top:6px;display:flex;gap:6px;justify-content:flex-end;flex-wrap:wrap"><button id="whobtn">👥 Who’s here</button><button id="helpbtn">🙋 Need help</button><button id="tdbtn">📋 Tasks</button><button id="setbtn">⚙ Settings</button></div>
     <div style="margin-top:6px;display:flex;gap:6px;justify-content:flex-end;flex-wrap:wrap;align-items:center"><button id="snd">🔊 Ambience: Off</button><button id="mus" title="Chill lo-fi music (N)">🎵 Music: Off</button><button id="mic" title="Proximity voice chat (M to mute/unmute)">🎤 Mic: Off</button><input type="range" id="vol" class="hide" min="0" max="1" step=".05" value=".5" title="Volume"><button id="edit">Customize</button><button id="leave">Leave café</button></div></div>
 </div>
-<div class="card small help">WASD / arrows to walk · Shift to sprint · E to sit or stand · F use arcade / coffee / chess / desk pad / fireplace · M mic · N music · V first-person · drag to look around</div>
+<div class="card small help">WASD / arrows to walk · Shift to sprint · E to sit or stand · F use arcade / coffee / chess / desk pad / fireplace · T tasks · M mic · N music · V first-person · drag to look around</div>
 <button id="hideui">Hide UI</button>
 <button id="fpbtn" title="Toggle first-person view (V)">👁 First person</button>
 <div class="card small hide" id="hint"></div>
@@ -113,6 +120,13 @@ textarea{font:inherit;width:100%;box-sizing:border-box;padding:8px 10px;border-r
   <div id="padf" class="hide"><div id="fcard"></div><div id="fbtn" style="display:flex;gap:8px;justify-content:center;margin-top:8px;min-height:30px"></div><div class="small" id="fprog" style="text-align:center;margin-top:6px"></div>
    <details style="margin-top:8px"><summary class="small" style="cursor:pointer">Manage cards</summary><div class="crow" style="margin-top:6px"><input id="faq" maxlength="200" placeholder="Front"><input id="faa" maxlength="200" placeholder="Back"><button class="op" id="fadd">Add</button></div><div id="flist" class="small" style="max-height:140px;overflow:auto;margin-top:6px"></div></details></div>
   </div></div>
+<div class="ov hide" id="tdm"><div class="card" style="max-width:520px;width:min(520px,94vw);max-height:96vh;overflow:auto;text-align:left;box-sizing:border-box">
+  <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:6px"><b style="font-size:20px">📋 Checklist</b><button class="op" id="tdx">✕</button></div>
+  <div class="crow" style="flex-wrap:wrap"><input id="tdin" maxlength="80" placeholder="New task…" style="min-width:140px"><input id="tdd" type="date" title="Expiration date (optional)" style="flex:none;width:auto"><button class="op" id="tdadd">Add</button></div>
+  <div class="small" style="margin-top:4px">Pick an expiration date (optional). Tasks are sorted by the earliest date.</div>
+  <div id="tdl"></div>
+  <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:8px;flex-wrap:wrap"><span class="small" id="tdinfo"></span><button class="op" id="tdclr">Clear completed</button></div>
+  <div class="small" style="margin-top:6px">Saved automatically on this device.</div></div></div>
 <div class="ov hide" id="cof"><div class="card" style="max-width:380px;width:min(380px,94vw);text-align:left">
   <div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><b style="font-size:20px">☕ Coffee machine</b><button class="op" id="cofx">✕</button></div>
   <p class="small">Your coins: 🪙 <b class="coinv">0</b></p><div id="cofl"></div><p class="small" id="cofmsg" style="margin-bottom:0"></p></div></div>
@@ -674,7 +688,7 @@ function jingle(a,gap,type){a.forEach((f,i)=>setTimeout(()=>beep(f,.14,type||'sq
 // modals + interaction spots
 function openModal(id){if(MODAL)return;MODAL=id;clearKeys();$(id).classList.remove('hide')}
 function closeModal(){if(!MODAL)return;if(MODAL==='arc')pongStop();if(MODAL==='chs'){chSel=-1;chTg=[];chPend=null}if(MODAL==='padm')padSave();$(MODAL).classList.add('hide');MODAL=null;clearKeys();sendPresence(true)}
-['arc','cof','chs','padm'].forEach(id=>$(id).addEventListener('pointerdown',e=>{if(e.target===$(id))closeModal()}));
+['arc','cof','chs','padm','tdm'].forEach(id=>$(id).addEventListener('pointerdown',e=>{if(e.target===$(id))closeModal()}));
 $('arcx').onclick=closeModal;$('cofx').onclick=closeModal;
 const SPOTS=[{k:'cof',x:-5,z:-7.5,t:'☕ Order coffee'},{k:'arc',x:ARC.x,z:ARC.z,t:'🕹 Play arcade'}];
 function nearSpot(){if(!me.on||MODAL||!$('join').classList.contains('hide'))return null;let b=null,bd=2.7;for(const s of SPOTS){if(me.seat&&s.k!=='chs'&&s.k!=='padm')continue;const d=Math.hypot(s.x-me.x,s.z-me.z);if(d<bd&&d<(s.r||99)){bd=d;b=s}}return b}
@@ -1083,4 +1097,40 @@ $('padtn').onclick=()=>padTab('n');$('padtf').onclick=()=>padTab('f');$('padx').
 $('padmk').onclick=()=>{const D=padD();let n=0;$('padta').value.split('\n').forEach(l=>{const i=l.indexOf('::');if(i<1||D.f.length>=300)return;const q=l.slice(0,i).trim().slice(0,200),a=l.slice(i+2).trim().slice(0,200);if(q&&a&&!D.f.some(c=>c.q===q)){D.f.push({q,a});n++}});padSave();padCnt();$('padinfo').textContent=n?'Added '+n+' card'+(n>1?'s':'')+'.':'No new “term :: definition” lines found.'};
 function padAdd(){const q=$('faq').value.trim().slice(0,200),a=$('faa').value.trim().slice(0,200),D=padD();if(!q||!a||D.f.length>=300)return;D.f.push({q,a});$('faq').value=$('faa').value='';padSave();padNew()}
 $('fadd').onclick=padAdd;$('faa').addEventListener('keydown',e=>{if(e.key==='Enter')padAdd()});
+
+// ---- checklist (saved in this browser) ----
+var TASKS=[];try{const r=JSON.parse(localStorage.getItem('cafeTasks')||'[]');if(Array.isArray(r))TASKS=r.filter(t=>t&&typeof t.t==='string'&&t.t).map(t=>({id:String(t.id||Date.now()+Math.random()),t:t.t.slice(0,80),d:/^\d{4}-\d{2}-\d{2}$/.test(t.d||'')?t.d:'',done:!!t.done,c:+t.c||0}))}catch(e){TASKS=[]}
+function taskSave(){try{localStorage.setItem('cafeTasks',JSON.stringify(TASKS))}catch(e){}}
+function todayStr(){const n=new Date();return n.getFullYear()+'-'+String(n.getMonth()+1).padStart(2,'0')+'-'+String(n.getDate()).padStart(2,'0')}
+function dayDiff(d){return Math.round((new Date(d+'T00:00:00')-new Date(todayStr()+'T00:00:00'))/864e5)}
+function taskSorted(){return TASKS.slice().sort((a,b)=>(a.done-b.done)||(a.d&&b.d?(a.d<b.d?-1:a.d>b.d?1:0):a.d?-1:b.d?1:0)||(a.c-b.c))}
+function taskDueLabel(t){if(!t.d)return{x:'No date',c:''};const n=dayDiff(t.d),ds=new Date(t.d+'T00:00:00').toLocaleDateString(undefined,{month:'short',day:'numeric',year:'numeric'});
+  if(t.done)return{x:ds,c:''};if(n<0)return{x:'⚠ Overdue · '+ds,c:'over'};if(n===0)return{x:'Due today',c:'today'};if(n===1)return{x:'Tomorrow · '+ds,c:''};return{x:'In '+n+' days · '+ds,c:''}}
+function taskRender(){const L=$('tdl');L.textContent='';const list=taskSorted();
+  list.forEach(t=>{const r=document.createElement('div');r.className='trow'+(t.done?' done':'');
+    const cb=document.createElement('input');cb.type='checkbox';cb.checked=t.done;cb.onchange=()=>{t.done=cb.checked;taskSave();taskRender()};
+    const tx=document.createElement('span');tx.className='tt';tx.textContent=t.t;
+    const dl=taskDueLabel(t),du=document.createElement('span');du.className='tdue '+dl.c;du.textContent=dl.x;
+    const x=document.createElement('button');x.className='op';x.textContent='✕';x.title='Delete';x.onclick=()=>{TASKS=TASKS.filter(q=>q!==t);taskSave();taskRender()};
+    r.append(cb,tx,du,x);L.append(r)});
+  const open=TASKS.filter(t=>!t.done),over=open.filter(t=>t.d&&dayDiff(t.d)<0).length;
+  if(!list.length){const e=document.createElement('div');e.className='small';e.style.padding='10px 0';e.textContent='No tasks yet. Add your first one above ✏️';L.append(e)}
+  $('tdinfo').textContent=open.length+' to do'+(over?' · '+over+' overdue':'')+' · '+(TASKS.length-open.length)+' done';
+  $('tdclr').disabled=TASKS.length===open.length;
+  $('tdbtn').textContent='📋 Tasks'+(open.length?' ('+open.length+(over?' ⚠':'')+')':'')}
+function taskAdd(){const t=$('tdin').value.trim().slice(0,80);if(!t||TASKS.length>=300)return;TASKS.push({id:Date.now()+'-'+Math.random().toString(36).slice(2,7),t,d:$('tdd').value||'',done:false,c:Date.now()});$('tdin').value='';taskSave();taskRender()}
+$('tdadd').onclick=taskAdd;$('tdin').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();taskAdd()}});
+$('tdclr').onclick=()=>{TASKS=TASKS.filter(t=>!t.done);taskSave();taskRender()};
+$('tdx').onclick=closeModal;
+function taskOpen(){if(MODAL)return;openModal('tdm');taskRender();if(!matchMedia('(pointer:coarse)').matches)$('tdin').focus()}
+$('tdbtn').onclick=taskOpen;
+addEventListener('keydown',e=>{if(e.target.tagName==='INPUT'||e.target.tagName==='TEXTAREA'||e.repeat||MODAL||!me.on||!$('join').classList.contains('hide'))return;if(e.key.toLowerCase()==='t')taskOpen()});
+setInterval(()=>{if(MODAL!=='tdm')taskRender()},60000); // refresh overdue status as the day changes
+taskRender();
+
+// ---- make sure notes, flashcards and tasks are always written to storage ----
+function saveAllData(){try{padSave()}catch(e){}try{taskSave()}catch(e){}}
+addEventListener('pagehide',saveAllData);addEventListener('beforeunload',saveAllData);
+document.addEventListener('visibilitychange',()=>{if(document.hidden)saveAllData()});
+try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist()}catch(e){}
 </script></body></html>
