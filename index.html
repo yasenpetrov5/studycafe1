@@ -71,6 +71,22 @@ textarea{font:inherit;width:100%;box-sizing:border-box;padding:8px 10px;border-r
 .tdue{font-size:12px;white-space:nowrap;opacity:.8;text-align:right}
 .tdue.over{color:#ff8a76;opacity:1}.tdue.today{color:#f2d16b;opacity:1}
 #tdl{max-height:50vh;overflow-y:auto;margin-top:8px}
+.uc{display:inline-flex;align-items:center;justify-content:center;width:54px;height:80px;border-radius:9px;border:3px solid #fff;box-sizing:border-box;font:bold 24px Georgia,serif;color:#fff;text-shadow:0 2px 3px rgba(0,0,0,.45);user-select:none;-webkit-user-select:none;flex:none}
+.uc.big{width:78px;height:114px;font-size:36px}
+.cR{background:#d9453a}.cY{background:#e9b824;color:#2a1d14;text-shadow:none}.cG{background:#3a9a4b}.cB{background:#3a6ea5}
+.cW{background:conic-gradient(#d9453a 0 25%,#e9b824 0 50%,#3a9a4b 0 75%,#3a6ea5 0)}
+.uc.back{background:repeating-linear-gradient(45deg,#2a1d14 0 8px,#3b2a1c 8px 16px);border-color:var(--acc);font-size:15px;color:var(--acc);text-shadow:none}
+#unohand{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;max-height:34vh;overflow:auto;padding:10px 2px 4px}
+#unohand .uc{cursor:pointer;transition:transform .1s}
+#unohand .uc.ok{transform:translateY(-6px);box-shadow:0 0 0 2px var(--acc)}
+#unohand .uc.no{opacity:.45}
+.upl{display:flex;align-items:center;gap:8px;padding:4px 6px;border-top:1px solid rgba(232,163,92,.2);font-size:14px}
+.upl.turn{background:rgba(232,163,92,.2);border-radius:6px}
+.upl .un{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ucol{display:inline-block;width:22px;height:22px;border-radius:50%;border:2px solid #fff;flex:none}
+#unotbl{display:flex;justify-content:center;align-items:center;gap:18px;margin:10px 0;flex-wrap:wrap}
+#unopick{display:flex;gap:8px;justify-content:center;align-items:center;flex-wrap:wrap;margin:6px 0}
+#unopick .cb{width:48px;height:48px;border-radius:50%;border:3px solid #fff;cursor:pointer;padding:0}
 </style></head><body>
 <div class="hud" id="hud">
   <div class="card"><div id="time">25:00</div><div class="small" id="mode">Focus session</div><input id="task" maxlength="28" placeholder="Task: e.g. Calculus ch. 4" style="width:100%;box-sizing:border-box;margin:6px 0 0;padding:5px 8px;font-size:13px">
@@ -79,7 +95,7 @@ textarea{font:inherit;width:100%;box-sizing:border-box;padding:8px 10px;border-r
     <div style="margin-top:6px;display:flex;gap:6px;justify-content:flex-end;flex-wrap:wrap"><button id="whobtn">👥 Who’s here</button><button id="helpbtn">🙋 Need help</button><button id="tdbtn">📋 Tasks</button><button id="setbtn">⚙ Settings</button></div>
     <div style="margin-top:6px;display:flex;gap:6px;justify-content:flex-end;flex-wrap:wrap;align-items:center"><button id="snd">🔊 Ambience: Off</button><button id="mus" title="Chill lo-fi music (N)">🎵 Music: Off</button><button id="mic" title="Proximity voice chat (M to mute/unmute)">🎤 Mic: Off</button><input type="range" id="vol" class="hide" min="0" max="1" step=".05" value=".5" title="Volume"><button id="edit">Customize</button><button id="leave">Leave café</button></div></div>
 </div>
-<div class="card small help">WASD / arrows to walk · Shift to sprint · E to sit or stand · F use arcade / coffee / chess / desk pad / fireplace · T tasks · M mic · N music · V first-person · drag to look around</div>
+<div class="card small help">WASD / arrows to walk · Shift to sprint · E to sit or stand · F use arcade / coffee / chess / Uno / desk pad / fireplace · T tasks · M mic · N music · V first-person · drag to look around</div>
 <button id="hideui">Hide UI</button>
 <button id="fpbtn" title="Toggle first-person view (V)">👁 First person</button>
 <div class="card small hide" id="hint"></div>
@@ -127,6 +143,15 @@ textarea{font:inherit;width:100%;box-sizing:border-box;padding:8px 10px;border-r
   <div id="tdl"></div>
   <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:8px;flex-wrap:wrap"><span class="small" id="tdinfo"></span><button class="op" id="tdclr">Clear completed</button></div>
   <div class="small" style="margin-top:6px">Saved automatically on this device.</div></div></div>
+<div class="ov hide" id="uno"><div class="card" style="max-width:640px;width:min(640px,96vw);max-height:96vh;overflow:auto;text-align:left;box-sizing:border-box">
+  <div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><b style="font-size:20px">🃏 Uno table</b><span class="small" id="unodir"></span><button class="op" id="unox">✕</button></div>
+  <div class="small" id="unomsg" style="margin:6px 0"></div>
+  <div id="unopl"></div>
+  <div id="unotbl"></div>
+  <div id="unopick" class="hide"></div>
+  <div id="unohand"></div>
+  <div id="unobtn" style="display:flex;gap:6px;flex-wrap:wrap;margin-top:8px;justify-content:center"></div>
+  <div class="small" id="unolog" style="margin-top:8px;line-height:1.5"></div></div></div>
 <div class="ov hide" id="cof"><div class="card" style="max-width:380px;width:min(380px,94vw);text-align:left">
   <div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><b style="font-size:20px">☕ Coffee machine</b><button class="op" id="cofx">✕</button></div>
   <p class="small">Your coins: 🪙 <b class="coinv">0</b></p><div id="cofl"></div><p class="small" id="cofmsg" style="margin-bottom:0"></p></div></div>
@@ -423,7 +448,7 @@ async function joinCafe(){
   sendPresence(true);if(room)refreshPeers();
 }
 function leaveCafe(){
-  chLeaveExit();me.on=false;me.seat=null;me.help=false;$('helpbtn').classList.remove('on');meMesh.visible=false;$('chat').classList.add('hide');$('hint').classList.add('hide');setAmb(0);musicSet(false);dropRoom();if(window.stopVoice)stopVoice();
+  chLeaveExit();unoLeaveExit();me.on=false;me.seat=null;me.help=false;$('helpbtn').classList.remove('on');meMesh.visible=false;$('chat').classList.add('hide');$('hint').classList.add('hide');setAmb(0);musicSet(false);dropRoom();if(window.stopVoice)stopVoice();
   if(room)room.presence({name:null,x:null,z:null,c:null,s:null,yw:null,lk:null,tk:null,hp:null,em:null}).catch(()=>{});
   for(const o of peerMesh.values())scene.remove(o.g);peerMesh.clear();
   $('who').textContent='0 studying';$('left').classList.remove('hide')}
@@ -445,7 +470,7 @@ async function makeBase(){
     const notify=()=>subs.forEach(f=>{try{f({peers:peers()})}catch(e){console.error(e)}});
     pres.onMessage=(d,{peerId})=>{if(d&&typeof d==='object'){state.set(peerId,d);notify()}};
     ev.onMessage=(d,{peerId})=>{if(!d||typeof d.t!=='string')return;(handlers[d.t]||[]).forEach(f=>{try{f({isMe:false,data:d.d,peer:peerId})}catch(e){console.error(e)}})};
-    r.onPeerJoin=id=>{pres.send(mine,{target:id});if(window.__timerState)ev.send({t:'timer',d:window.__timerState()},{target:id});if(window.__chessState&&window.__chessState().v>0)ev.send({t:'chess',d:window.__chessState()},{target:id});if(window.__voiceStream){try{r.addStream(window.__voiceStream,{target:id})}catch(e){}}};
+    r.onPeerJoin=id=>{pres.send(mine,{target:id});if(window.__timerState)ev.send({t:'timer',d:window.__timerState()},{target:id});if(window.__chessState&&window.__chessState().v>0)ev.send({t:'chess',d:window.__chessState()},{target:id});if(window.__unoState&&window.__unoState().v>0)ev.send({t:'uno',d:window.__unoState()},{target:id});if(window.__voiceStream){try{r.addStream(window.__voiceStream,{target:id})}catch(e){}}};
     r.onPeerStream=(stream,id)=>{if(window.__onVoice)window.__onVoice(stream,id)};
     r.onPeerLeave=id=>{state.delete(id);notify();if(window.__onVoiceLeave)window.__onVoiceLeave(id)};
     return {
@@ -494,8 +519,8 @@ function setHash(c){try{location.hash=c}catch(e){}}
 function dropRoom(){unsubs.forEach(u=>{try{u()}catch(e){}});unsubs=[];for(const o of peerMesh.values())scene.remove(o.g);peerMesh.clear();if(room){try{room.leave().catch(()=>{})}catch(e){}}room=null;code=''}
 async function connect(c){dropRoom();$('clog').textContent='';if(!base){addMsg('café','Live rooms are unavailable here, so you are studying solo.',false);return false}
   try{room=await base.join(c.toLowerCase())}catch(e){room=null;addMsg('café','Could not open room '+c+'. You are studying solo for now.',false);return false}
-  code=c;chReset();
-  unsubs=[room.on('chess',m=>{if(!m.isMe&&m.data)chRecv(m.data)}),room.onPeers(ch=>{if(me.on)refreshPeers(ch.peers)}),room.on('timer',m=>{if(!m.isMe&&m.data)applyT(m.data)}),room.on('chat',m=>{if(!m.isMe&&me.on&&m.data&&m.data.text)addMsg(String(m.data.name||'Guest').slice(0,14),String(m.data.text).slice(0,200),false)})];
+  code=c;chReset();unoReset();
+  unsubs=[room.on('chess',m=>{if(!m.isMe&&m.data)chRecv(m.data)}),room.on('uno',m=>{if(!m.isMe&&m.data)unoRecv(m.data)}),room.onPeers(ch=>{if(me.on)refreshPeers(ch.peers)}),room.on('timer',m=>{if(!m.isMe&&m.data)applyT(m.data)}),room.on('chat',m=>{if(!m.isMe&&me.on&&m.data&&m.data.text)addMsg(String(m.data.name||'Guest').slice(0,14),String(m.data.text).slice(0,200),false)})];
   return true}
 $('newroom').onclick=()=>{$('rc').value=newCode()};
 try{$('rc').value=cleanCode(location.hash.slice(1))}catch(e){}
@@ -688,11 +713,11 @@ function jingle(a,gap,type){a.forEach((f,i)=>setTimeout(()=>beep(f,.14,type||'sq
 // modals + interaction spots
 function openModal(id){if(MODAL)return;MODAL=id;clearKeys();$(id).classList.remove('hide')}
 function closeModal(){if(!MODAL)return;if(MODAL==='arc')pongStop();if(MODAL==='chs'){chSel=-1;chTg=[];chPend=null}if(MODAL==='padm')padSave();$(MODAL).classList.add('hide');MODAL=null;clearKeys();sendPresence(true)}
-['arc','cof','chs','padm','tdm'].forEach(id=>$(id).addEventListener('pointerdown',e=>{if(e.target===$(id))closeModal()}));
+['arc','cof','chs','padm','tdm','uno'].forEach(id=>$(id).addEventListener('pointerdown',e=>{if(e.target===$(id))closeModal()}));
 $('arcx').onclick=closeModal;$('cofx').onclick=closeModal;
 const SPOTS=[{k:'cof',x:-5,z:-7.5,t:'☕ Order coffee'},{k:'arc',x:ARC.x,z:ARC.z,t:'🕹 Play arcade'}];
-function nearSpot(){if(!me.on||MODAL||!$('join').classList.contains('hide'))return null;let b=null,bd=2.7;for(const s of SPOTS){if(me.seat&&s.k!=='chs'&&s.k!=='padm')continue;const d=Math.hypot(s.x-me.x,s.z-me.z);if(d<bd&&d<(s.r||99)){bd=d;b=s}}return b}
-function useSpot(){const s=nearSpot();if(!s)return;if(s.k==='fire'){fireToggle();return}openModal(s.k);if(s.k==='arc')pongReset();else if(s.k==='chs')chOpen();else if(s.k==='padm')padOpen(s.d);else drawMenu()}
+function nearSpot(){if(!me.on||MODAL||!$('join').classList.contains('hide'))return null;let b=null,bd=2.7;for(const s of SPOTS){if(me.seat&&s.k!=='chs'&&s.k!=='padm'&&s.k!=='uno')continue;const d=Math.hypot(s.x-me.x,s.z-me.z);if(d<bd&&d<(s.r||99)){bd=d;b=s}}return b}
+function useSpot(){const s=nearSpot();if(!s)return;if(s.k==='fire'){fireToggle();return}openModal(s.k);if(s.k==='arc')pongReset();else if(s.k==='chs')chOpen();else if(s.k==='padm')padOpen(s.d);else if(s.k==='uno')unoOpen();else drawMenu()}
 setInterval(()=>{const s=nearSpot(),a=$('act');if(s){a.textContent=s.t+(matchMedia('(pointer:coarse)').matches?'':' (F)');a.classList.remove('hide')}else a.classList.add('hide')},150);
 $('act').onclick=useSpot;
 addEventListener('keydown',e=>{if(e.target.tagName==='INPUT'||e.repeat)return;if(e.key.toLowerCase()==='f')useSpot()});
@@ -1133,4 +1158,183 @@ function saveAllData(){try{padSave()}catch(e){}try{taskSave()}catch(e){}}
 addEventListener('pagehide',saveAllData);addEventListener('beforeunload',saveAllData);
 document.addEventListener('visibilitychange',()=>{if(document.hidden)saveAllData()});
 try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist()}catch(e){}
+
+// ---- Uno table for up to 8 players (synced through the room like the chess table) ----
+// UNO-ENGINE-START
+const UNO_CN={R:'Red',Y:'Yellow',G:'Green',B:'Blue'};
+function unoDeck(){const d=[];for(const c of 'RYGB'){d.push(c+'0');for(let n=1;n<=9;n++)d.push(c+n,c+n);for(const s of 'SVD')d.push(c+s,c+s)}for(let i=0;i<4;i++)d.push('WW','W4');return d}
+function unoShuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+function unoFresh(ws){return{v:0,ph:'lobby',pl:[],hd:[],dk:[],dc:[],cl:'R',t:0,dr:1,dw:null,un:null,uc:-1,res:'',ws:ws||{},lg:[]}}
+function unoCopy(S){return JSON.parse(JSON.stringify(S))}
+function unoLog(N,m){N.lg.push(String(m).slice(0,80));if(N.lg.length>6)N.lg.shift()}
+function unoCardName(c){const v=c[1];if(c[0]==='W')return v==='4'?'Wild Draw 4':'Wild';return UNO_CN[c[0]]+' '+(v==='S'?'Skip':v==='V'?'Reverse':v==='D'?'Draw 2':v)}
+function unoCan(S,hand,c){if(S.dw&&c!==S.dw)return false;if(c[0]==='W'){if(c[1]==='4')return !hand.some(x=>x[0]===S.cl);return true}
+  const top=S.dc[S.dc.length-1];return c[0]===S.cl||(top[0]!=='W'&&c[1]===top[1])}
+function unoDrawCards(N,i,k){for(let j=0;j<k;j++){if(!N.dk.length){if(N.dc.length<=1)break;const top=N.dc.pop();N.dk=unoShuffle(N.dc.slice());N.dc=[top]}if(!N.dk.length)break;N.hd[i].push(N.dk.pop())}}
+function unoStartS(S){const n=S.pl.length;if(n<2||n>8||S.ph==='play')return null;const N=unoCopy(S),dk=unoShuffle(unoDeck());
+  N.hd=N.pl.map(()=>[]);for(let r=0;r<7;r++)for(let i=0;i<n;i++)N.hd[i].push(dk.pop());
+  let c;for(;;){c=dk.pop();if(/^[RYGB]\d$/.test(c))break;dk.unshift(c)}
+  N.dk=dk;N.dc=[c];N.cl=c[0];N.t=Math.floor(Math.random()*n);N.dr=1;N.dw=null;N.un=null;N.uc=-1;N.res='';N.ph='play';N.lg=[];
+  unoLog(N,'Game on! '+N.pl[N.t].n+' goes first.');N.v=S.v+1;return N}
+function unoPlayS(S,i,c,col){if(S.ph!=='play'||S.t!==i||!S.hd[i]||!S.hd[i].includes(c)||!unoCan(S,S.hd[i],c))return null;
+  if(c[0]==='W'&&!'RYGB'.includes(col||'x'))return null;
+  const N=unoCopy(S),n=N.pl.length,m=x=>((x%n)+n)%n,d=N.dr,nm=N.pl[i].n;
+  N.hd[i].splice(N.hd[i].indexOf(c),1);N.dc.push(c);N.cl=c[0]==='W'?col:c[0];N.dw=null;
+  let msg=nm+' played '+unoCardName(c)+(c[0]==='W'?' → '+UNO_CN[col]:'');
+  if(!N.hd[i].length){N.ph='over';N.un=null;N.uc=-1;N.res=nm+' wins the round!';N.ws[N.pl[i].id]=(N.ws[N.pl[i].id]||0)+1;unoLog(N,msg);unoLog(N,'🏁 '+N.res);N.v=S.v+1;return N}
+  let next=m(i+d);const v=c[1];
+  if(c[0]!=='W'&&v==='V'){N.dr=-d;next=n===2?i:m(i-d);msg+=' — direction reversed'}
+  else if(c[0]!=='W'&&v==='S'){next=m(i+2*d);msg+=' — '+N.pl[m(i+d)].n+' is skipped'}
+  else if(c[0]!=='W'&&v==='D'){const x=m(i+d);unoDrawCards(N,x,2);next=m(i+2*d);msg+=' — '+N.pl[x].n+' draws 2'}
+  else if(c==='W4'){const x=m(i+d);unoDrawCards(N,x,4);next=m(i+2*d);msg+=' — '+N.pl[x].n+' draws 4'}
+  N.t=next;N.un=N.hd[i].length===1?{p:i,c:S.uc===i}:null;N.uc=-1;if(N.un&&N.un.c)msg+=' — UNO!';
+  unoLog(N,msg);N.v=S.v+1;return N}
+function unoDrawS(S,i){if(S.ph!=='play'||S.t!==i||S.dw)return null;const N=unoCopy(S),n=N.pl.length,nm=N.pl[i].n;
+  const before=N.hd[i].length;unoDrawCards(N,i,1);N.un=null;N.uc=-1;
+  if(N.hd[i].length===before){unoLog(N,nm+' cannot draw and passes');N.t=((i+N.dr)%n+n)%n}
+  else{const c=N.hd[i][N.hd[i].length-1];if(unoCan(N,N.hd[i],c)){N.dw=c;unoLog(N,nm+' drew a card')}else{unoLog(N,nm+' drew a card and passes');N.t=((i+N.dr)%n+n)%n}}
+  N.v=S.v+1;return N}
+function unoPassS(S,i){if(S.ph!=='play'||S.t!==i||!S.dw)return null;const N=unoCopy(S),n=N.pl.length;N.dw=null;N.un=null;N.uc=-1;N.t=((i+N.dr)%n+n)%n;unoLog(N,N.pl[i].n+' passes');N.v=S.v+1;return N}
+function unoCatchS(S,j){if(S.ph!=='play'||!S.un||S.un.c||S.un.p===j||j<0)return null;const N=unoCopy(S),p=N.un.p;unoDrawCards(N,p,2);N.un=null;unoLog(N,'🚨 '+N.pl[j].n+' caught '+N.pl[p].n+' — draws 2');N.v=S.v+1;return N}
+function unoCallS(S,i){if(S.ph!=='play'||i<0)return null;const N=unoCopy(S);
+  if(N.un&&N.un.p===i&&!N.un.c){N.un.c=true;unoLog(N,N.pl[i].n+' shouts UNO!')}
+  else if(N.t===i&&N.hd[i].length===2&&N.uc!==i){N.uc=i}else return null;
+  N.v=S.v+1;return N}
+function unoSitS(S,id,name){if(S.ph==='play'||S.pl.length>=8||S.pl.some(p=>p.id===id))return null;const N=unoCopy(S);N.pl.push({id,n:name});N.hd.push([]);N.v=S.v+1;return N}
+function unoRemoveS(S,idx){if(idx<0||idx>=S.pl.length)return null;const N=unoCopy(S),nm=N.pl[idx].n;
+  if(N.ph==='play'){N.dk=N.hd[idx].concat(N.dk);}
+  N.pl.splice(idx,1);N.hd.splice(idx,1);const n=N.pl.length;N.v=S.v+1;
+  if(N.ph!=='play'){N.t=0;return N}
+  N.un=null;N.uc=-1;
+  if(n<2){N.dw=null;N.ph='over';N.t=0;if(n===1){N.res=N.pl[0].n+' wins (everyone else left)';N.ws[N.pl[0].id]=(N.ws[N.pl[0].id]||0)+1}else{N.ph='lobby';N.res=''}unoLog(N,nm+' left the table');return N}
+  if(idx<N.t)N.t-=1;else if(idx===N.t){N.dw=null;N.t=N.dr===-1?(N.t-1+n)%n:N.t%n}
+  unoLog(N,nm+' left the table');return N}
+function unoClean(d){if(!d||typeof d!=='object')return null;
+  const iv=(x,a,b)=>Number.isInteger(x)&&x>=a&&x<=b,okc=c=>typeof c==='string'&&/^([RYGB][0-9SVD]|W[W4])$/.test(c);
+  if(!iv(d.v,0,1e6)||!['lobby','play','over'].includes(d.ph)||!Array.isArray(d.pl)||d.pl.length>8||!Array.isArray(d.hd)||d.hd.length!==d.pl.length)return null;
+  const pl=[];for(const p of d.pl){if(!p||typeof p.id!=='string'||typeof p.n!=='string')return null;pl.push({id:p.id.slice(0,12),n:p.n.slice(0,14)})}
+  const hd=[];for(const h of d.hd){if(!Array.isArray(h)||h.length>108||!h.every(okc))return null;hd.push(h.slice())}
+  if(!Array.isArray(d.dk)||d.dk.length>108||!d.dk.every(okc)||!Array.isArray(d.dc)||d.dc.length>108||!d.dc.every(okc))return null;
+  if(typeof d.cl!=='string'||d.cl.length!==1||!'RYGB'.includes(d.cl))return null;
+  if(d.ph==='play'&&(!d.dc.length||pl.length<2))return null;
+  if(!iv(d.t,0,Math.max(0,pl.length-1))||(d.dr!==1&&d.dr!==-1))return null;
+  if(d.dw!=null&&!okc(d.dw))return null;if(d.un!=null&&!(d.un&&iv(d.un.p,0,7)))return null;
+  const ws={};if(d.ws&&typeof d.ws==='object')Object.keys(d.ws).slice(0,24).forEach(k=>{if(iv(d.ws[k],0,9999))ws[String(k).slice(0,12)]=d.ws[k]});
+  return{v:d.v,ph:d.ph,pl,hd,dk:d.dk.slice(),dc:d.dc.slice(),cl:d.cl,t:d.t,dr:d.dr,dw:d.dw||null,un:d.un?{p:d.un.p,c:!!d.un.c}:null,uc:iv(d.uc,-1,7)?d.uc:-1,res:String(d.res||'').slice(0,80),ws,lg:Array.isArray(d.lg)?d.lg.slice(-6).map(x=>String(x).slice(0,80)):[]}}
+// UNO-ENGINE-END
+
+const UNO={x:4,z:-4.6},UCOL={R:'#d9453a',Y:'#e9b824',G:'#3a9a4b',B:'#3a6ea5'};
+var US=unoFresh(),unoSig='',unoNote='',unoPick=null,unoNT=0,unoStaleAt={};
+window.__unoState=()=>US;
+const unoMe=()=>US.pl.findIndex(p=>p.id===CHID);
+const unoStale=p=>!!p&&p.id!==CHID&&![...peerMesh.values()].some(o=>o.cid===p.id);
+const unoSym=c=>c[0]==='W'?(c[1]==='4'?'+4':'★'):c[1]==='S'?'⊘':c[1]==='V'?'⇄':c[1]==='D'?'+2':c[1];
+function unoPush(S2){US=S2;if(room)room.emit('uno',US).catch(()=>{});unoAfter(null)}
+function unoRecv(d){const n=unoClean(d);if(!n)return;
+  if(n.v===US.v&&n.ph==='lobby'&&US.ph==='lobby'&&JSON.stringify(n)!==JSON.stringify(US)){ // two people sat down at the same moment: keep both
+    const m=new Map();US.pl.concat(n.pl).forEach(p=>{if(!m.has(p.id))m.set(p.id,p)});const pl=[...m.values()].sort((a,b)=>a.id<b.id?-1:1).slice(0,8);
+    unoPush(Object.assign({},n,{v:n.v+1,pl,hd:pl.map(()=>[]),ws:Object.assign({},n.ws,US.ws)}));return}
+  if(n.v>US.v||(n.v===US.v&&JSON.stringify(n)>JSON.stringify(US))){const prev=US;US=n;unoAfter(prev)}}
+function unoReset(){US=unoFresh();unoPick=null;unoDrawTex();if(MODAL==='uno')unoUI(true)}
+function unoAfter(prev){unoDrawTex();
+  if(prev&&me.on){const i=unoMe();
+    US.pl.forEach(p=>{if(p.id!==CHID&&!prev.pl.some(q=>q.id===p.id))addMsg('café','🃏 '+p.n+' sits down at the Uno table.',false)});
+    if(US.ph==='play'&&prev.ph!=='play'&&i>=0)addMsg('café','🃏 The Uno game has started! Open the Uno table.',false);
+    if(US.ph==='over'&&prev.ph!=='over'&&US.res)addMsg('café','🃏 '+US.res,false);
+    if(US.ph==='play'&&i>=0&&US.t===i&&(prev.ph!=='play'||prev.t!==i)){addMsg('café','🃏 Your turn at the Uno table!',false);beep(660,.08,'triangle')}}
+  if(unoPick&&(unoMe()<0||US.ph!=='play'||US.t!==unoMe()))unoPick=null
+  if(MODAL==='uno')unoUI(true)}
+function unoSay(m){unoNote=m;unoUI(true);clearTimeout(unoNT);unoNT=setTimeout(()=>{unoNote='';unoUI(true)},3500)}
+function unoSit(){const N=unoSitS(US,CHID,(me.name||'Guest').slice(0,14));if(N)unoPush(N)}
+function unoStand(){const i=unoMe();if(i<0)return;const N=unoRemoveS(US,i);if(N)unoPush(N)}
+function unoLeaveExit(){if(unoMe()>=0)unoStand()}
+function unoStart(){if(unoMe()<0)return;const N=unoStartS(US);if(N){unoPick=null;unoPush(N)}}
+function unoPlay(c){const i=unoMe();if(i<0||US.ph!=='play'||US.t!==i)return;
+  if(!unoCan(US,US.hd[i],c)){unoSay(US.dw?'You can only play the card you just drew (or pass).':c==='W4'?'Wild Draw 4 only works when you have no card of the current colour.':'That card doesn’t match the colour or number.');return}
+  if(c[0]==='W'){unoPick=c;unoUI(true);return}
+  const N=unoPlayS(US,i,c);if(N)unoPush(N)}
+function unoChoose(col){const c=unoPick,i=unoMe();unoPick=null;if(!c||i<0){unoUI(true);return}const N=unoPlayS(US,i,c,col);if(N)unoPush(N);else unoUI(true)}
+function unoDraw(){const i=unoMe();if(i<0||US.t!==i||US.ph!=='play')return;const N=unoDrawS(US,i);if(N){unoPick=null;unoPush(N)}}
+function unoPass(){const i=unoMe();const N=unoPassS(US,i);if(N)unoPush(N)}
+function unoCall(){const N=unoCallS(US,unoMe());if(N)unoPush(N)}
+function unoCatch(){const N=unoCatchS(US,unoMe());if(N)unoPush(N)}
+function unoKick(){const i=unoMe();if(i<0||US.ph!=='play')return;const N=unoRemoveS(US,US.t);if(N)unoPush(N)}
+function unoOpen(){unoNote='';unoPick=null;unoUI(true)}
+function unoCardEl(c,cls,fn){const d=document.createElement('div');d.className='uc c'+c[0]+(cls?' '+cls:'');d.textContent=unoSym(c);if(fn)d.onclick=fn;return d}
+function unoMsg(){const S=US,i=unoMe(),r=($('rcode')?$('rcode').textContent:'')||'';
+  if(S.ph==='over')return '🏁 '+S.res;
+  if(S.ph==='lobby'){const n=S.pl.length;return n+'/8 at the table. '+(i<0?'Take a seat to play, or just watch.':n<2?'Waiting for at least one more player… share room code '+r+'.':'Press Start when everyone is ready.')}
+  const p=S.pl[S.t];return (p.id===CHID?'Your turn':p.n+'’s turn')+' · current colour: '+({R:'Red',Y:'Yellow',G:'Green',B:'Blue'})[S.cl]+(S.dw&&p.id===CHID?' — you drew a playable card: play it or pass':'')}
+function unoUI(force){const S=US,i=unoMe(),sig=JSON.stringify([S.v,i,unoPick,unoNote,S.pl.map(unoStale)]);if(sig===unoSig&&!force)return;unoSig=sig;
+  const mine=i>=0&&S.ph==='play'&&S.t===i;
+  $('unomsg').textContent=(unoNote?unoNote+'  ':'')+unoMsg();$('unomsg').style.color=unoNote?'#ff8a76':'';
+  $('unodir').textContent=S.ph==='play'?(S.dr===1?'↻ clockwise':'↺ counter-clockwise'):'';
+  const P=$('unopl');P.textContent='';
+  S.pl.forEach((p,k)=>{const r=document.createElement('div');r.className='upl'+(S.ph==='play'&&S.t===k?' turn':'');
+    const nm=document.createElement('span');nm.className='un';nm.textContent=(S.ph==='play'&&S.t===k?'👉 ':'')+p.n+(p.id===CHID?' (you)':'')+(unoStale(p)?' (away)':'');
+    const ct=document.createElement('span');ct.className='small';const n=(S.hd[k]||[]).length;ct.textContent=S.ph==='lobby'?'':n+' card'+(n===1?'':'s')+(S.un&&S.un.p===k?(S.un.c?' · UNO!':' · ⚠ UNO?'):'');
+    const w=document.createElement('span');w.className='small';w.textContent=S.ws[p.id]?'🏆 '+S.ws[p.id]:'';r.append(nm,ct,w);P.append(r)});
+  const T=$('unotbl');T.textContent='';
+  if(S.ph!=='lobby'){const top=S.dc[S.dc.length-1];
+    const pile=document.createElement('div');pile.style.textAlign='center';const bk=document.createElement('div');bk.className='uc back big';bk.textContent='DRAW';if(mine&&!S.dw){bk.style.cursor='pointer';bk.onclick=unoDraw}
+    const cn=document.createElement('div');cn.className='small';cn.textContent=S.dk.length+' left';pile.append(bk,cn);
+    const dis=document.createElement('div');dis.style.textAlign='center';dis.append(unoCardEl(top,'big'));
+    const cc=document.createElement('div');cc.className='small';cc.style.marginTop='4px';const dot=document.createElement('span');dot.className='ucol';dot.style.background=UCOL[S.cl];dot.style.verticalAlign='middle';cc.append(dot);dis.append(cc);
+    T.append(pile,dis)}
+  const PK=$('unopick');PK.textContent='';PK.classList.toggle('hide',!unoPick);
+  if(unoPick){const l=document.createElement('span');l.textContent='Choose a colour:';PK.append(l);
+    'RYGB'.split('').forEach(c=>{const b=document.createElement('button');b.className='cb';b.style.background=UCOL[c];b.title=c;b.setAttribute('aria-label',({R:'Red',Y:'Yellow',G:'Green',B:'Blue'})[c]);b.onclick=()=>unoChoose(c);PK.append(b)});
+    const x=document.createElement('button');x.className='op';x.textContent='Cancel';x.onclick=()=>{unoPick=null;unoUI(true)};PK.append(x)}
+  const H=$('unohand');H.textContent='';
+  if(i>=0&&S.ph!=='lobby'){const order='RYGBW',hand=(S.hd[i]||[]).slice().sort((a,b)=>order.indexOf(a[0])-order.indexOf(b[0])||(a[1]<b[1]?-1:a[1]>b[1]?1:0));
+    hand.forEach(c=>{const ok=mine&&unoCan(S,S.hd[i],c);H.append(unoCardEl(c,mine?(ok?'ok':'no'):'',()=>unoPlay(c)))})}
+  const B=$('unobtn');B.textContent='';const mk=(t,fn,cls)=>{const b=document.createElement('button');b.className='op'+(cls?' '+cls:'');b.textContent=t;b.onclick=()=>{b.blur();fn()};B.append(b)};
+  if(i<0){if(S.ph!=='play'&&S.pl.length<8)mk('🪑 Sit down',unoSit);else if(S.ph==='play')mk('Game in progress — you are watching',()=>{})}
+  else{
+    if(S.ph==='lobby'&&S.pl.length>=2)mk('▶ Start game',unoStart);
+    if(S.ph==='over'&&S.pl.length>=2)mk('♻ New round',unoStart);
+    if(mine&&!S.dw)mk('🂠 Draw a card',unoDraw);
+    if(mine&&S.dw)mk('⏭ Pass',unoPass);
+    if(S.ph==='play'&&((mine&&S.hd[i].length===2&&S.uc!==i)||(S.un&&S.un.p===i&&!S.un.c)))mk('📣 UNO!',unoCall);
+    if(S.ph==='play'&&S.un&&!S.un.c&&S.un.p!==i)mk('🚨 Catch '+S.pl[S.un.p].n+'!',unoCatch);
+    if(S.ph==='play'&&unoStale(S.pl[S.t]))mk('⏭ Remove away player',unoKick);
+    mk('🚪 Leave table',unoStand)}
+  $('unolog').textContent='';S.lg.slice().reverse().forEach(l=>{const d=document.createElement('div');d.textContent=l;$('unolog').append(d)})}
+$('unox').onclick=closeModal;
+setInterval(()=>{if(MODAL==='uno')unoUI()},900);
+// players who closed the page are removed automatically (by the first player still connected)
+function unoStaleTick(){if(!me.on||unoMe()<0)return;const now=Date.now();
+  US.pl.forEach(p=>{if(unoStale(p)){if(!unoStaleAt[p.id])unoStaleAt[p.id]=now}else delete unoStaleAt[p.id]});
+  const lead=US.pl.find(p=>!unoStale(p));if(!lead||lead.id!==CHID)return;
+  const gone=US.pl.filter(p=>unoStaleAt[p.id]&&now-unoStaleAt[p.id]>7000);if(!gone.length)return;
+  let S=US;gone.forEach(p=>{const k=S.pl.findIndex(q=>q.id===p.id);if(k>=0)S=unoRemoveS(S,k)||S;delete unoStaleAt[p.id];addMsg('café','🃏 '+p.n+' left the Uno table.',false)});unoPush(S)}
+setInterval(unoStaleTick,1500);
+
+// 3D table with a live tabletop (discard pile, draw pile, seat lamps)
+const unoBC=document.createElement('canvas');unoBC.width=unoBC.height=512;const unoTex=new THREE.CanvasTexture(unoBC);unoTex.anisotropy=8;
+if(typeof CanvasRenderingContext2D!=='undefined'&&!CanvasRenderingContext2D.prototype.roundRect)CanvasRenderingContext2D.prototype.roundRect=function(x,y,w,h){this.rect(x,y,w,h)};
+function unoCv(g,c,x,y,w,h,rot){g.save();g.translate(x,y);g.rotate(rot||0);g.fillStyle='#fff';g.beginPath();g.roundRect(-w/2,-h/2,w,h,w*.14);g.fill();
+  const iw=w-8,ih=h-8;
+  if(c==='back'){g.fillStyle='#2a1d14';g.beginPath();g.roundRect(-iw/2,-ih/2,iw,ih,w*.1);g.fill()}
+  else if(c[0]==='W'){['#d9453a','#e9b824','#3a9a4b','#3a6ea5'].forEach((k,j)=>{g.fillStyle=k;g.fillRect(j%2?0:-iw/2,j<2?-ih/2:0,iw/2,ih/2)})}
+  else{g.fillStyle=UCOL[c[0]];g.beginPath();g.roundRect(-iw/2,-ih/2,iw,ih,w*.1);g.fill()}
+  g.fillStyle=c==='back'?'#e8a35c':(c[0]==='Y'?'#2a1d14':'#fff');g.font='bold '+Math.floor(h*.42)+'px Georgia,serif';g.textAlign='center';g.textBaseline='middle';
+  g.fillText(c==='back'?'?':unoSym(c),0,h*.03);g.restore()}
+function unoDrawTex(){const g=unoBC.getContext('2d'),s=512,c=256;g.clearRect(0,0,s,s);
+  const gr=g.createRadialGradient(c,c,20,c,c,c);gr.addColorStop(0,'#2f7a4c');gr.addColorStop(1,'#1c4a2e');g.fillStyle=gr;g.beginPath();g.arc(c,c,c,0,7);g.fill();
+  g.lineWidth=10;g.strokeStyle='#7a5230';g.beginPath();g.arc(c,c,c-5,0,7);g.stroke();
+  for(let i=0;i<8;i++){const a=i*Math.PI/4,x=c+Math.sin(a)*(c-40),y=c+Math.cos(a)*(c-40),p=US.pl[i],turn=US.ph==='play'&&US.t===i&&p;
+    g.beginPath();g.arc(x,y,turn?17:12,0,7);g.fillStyle=!p?'rgba(255,255,255,.16)':turn?'#ffd24a':'#e8a35c';g.fill();if(turn){g.lineWidth=5;g.strokeStyle='#fff';g.stroke()}}
+  g.textAlign='center';g.textBaseline='middle';
+  if(US.ph==='lobby'){g.fillStyle='#f4ead8';g.font='bold 40px Georgia,serif';g.fillText('Uno',c,c-26);g.font='28px Georgia,serif';g.fillText(US.pl.length+' / 8 seated',c,c+20)}
+  else{const top=US.dc[US.dc.length-1];unoCv(g,'back',c-85,c,92,134,-.12);unoCv(g,'back',c-81,c-3,92,134,-.04);if(top)unoCv(g,top,c+40,c,100,146,.14);
+    g.beginPath();g.arc(c+40,c+112,16,0,7);g.fillStyle=UCOL[US.cl];g.fill();g.lineWidth=4;g.strokeStyle='#fff';g.stroke();
+    if(US.ph==='play'&&US.pl[US.t]){g.fillStyle='#f4ead8';g.font='bold 24px Georgia,serif';g.fillText(US.pl[US.t].n+'’s turn',c,c-128)}else if(US.res){g.fillStyle='#ffd24a';g.font='bold 22px Georgia,serif';g.fillText(US.res,c,c-128)}}
+  unoTex.needsUpdate=true}
+{const dk=0x3b2314;cyl(1.25,.1,0xffffff,UNO.x,1,UNO.z,{map:deskT,roughness:.45});cyl(.14,1,dk,UNO.x,.5,UNO.z);cyl(.5,.06,dk,UNO.x,.03,UNO.z);
+  const tp=new THREE.Mesh(new THREE.CircleGeometry(1.2,48),new THREE.MeshStandardMaterial({map:unoTex,roughness:.6}));tp.rotation.x=-Math.PI/2;tp.position.set(UNO.x,1.056,UNO.z);tp.receiveShadow=true;scene.add(tp);
+  obC(UNO.x,UNO.z,1.25);for(let i=0;i<8;i++){const a=i*Math.PI/4;chair(UNO.x+Math.sin(a)*1.95,UNO.z+Math.cos(a)*1.95,a+Math.PI)}
+  label('🃏 Uno',UNO.x,UNO.z,2.3,2)}
+SPOTS.push({k:'uno',x:UNO.x,z:UNO.z,t:'🃏 Play Uno',r:3.2});
+unoDrawTex();
 </script></body></html>
