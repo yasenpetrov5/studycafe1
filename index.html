@@ -100,7 +100,8 @@ textarea{font:inherit;width:100%;box-sizing:border-box;padding:8px 10px;border-r
 </style></head><body>
 <div class="hud" id="hud">
   <div class="card"><div id="time">25:00</div><div class="small" id="mode">Focus session</div><input id="task" maxlength="28" placeholder="Task: e.g. Calculus ch. 4" style="width:100%;box-sizing:border-box;margin:6px 0 0;padding:5px 8px;font-size:13px">
-    <div style="margin-top:6px;display:flex;gap:6px;flex-wrap:wrap"><button id="go">Start</button><button id="rst">Reset</button><button id="swap">Break ⇄ Focus</button></div><div class="small" style="margin-top:6px">🪙 <b id="coins">0</b> coins</div></div>
+    <div style="margin-top:6px;display:flex;gap:6px;flex-wrap:wrap"><button id="go">Start</button><button id="rst">Reset</button><button id="swap">Break ⇄ Focus</button></div>
+    <div class="small" id="tcfg" style="margin-top:6px;display:flex;gap:6px;align-items:center;flex-wrap:wrap">Focus <input id="fmin" type="number" inputmode="numeric" min="1" max="180" value="25" aria-label="Focus minutes" style="width:48px;margin:0;padding:3px 4px;font-size:13px;text-align:center"> Break <input id="bmin" type="number" inputmode="numeric" min="1" max="60" value="5" aria-label="Break minutes" style="width:44px;margin:0;padding:3px 4px;font-size:13px;text-align:center"> min <button id="tsnd" title="Test the alarm sound" aria-label="Test the alarm sound" style="padding:3px 8px">🔔</button></div><div class="small" style="margin-top:6px">🪙 <b id="coins">0</b> coins</div></div>
   <div class="card" style="text-align:right"><div class="small" id="zone">Group tables</div><div class="small" id="who">1 studying</div><div class="small" id="vst"></div><div class="small">Room <b id="rcode">—</b> <button id="rcopy" style="padding:2px 8px;font-size:12px">Copy invite</button></div>
     <div style="margin-top:6px;display:flex;gap:6px;justify-content:flex-end;flex-wrap:wrap"><button id="whobtn">👥 Who’s here</button><button id="helpbtn">🙋 Need help</button><button id="tdbtn">📋 Tasks</button><button id="setbtn">⚙ Settings</button></div>
     <div style="margin-top:6px;display:flex;gap:6px;justify-content:flex-end;flex-wrap:wrap;align-items:center"><button id="snd">🔊 Ambience: Off</button><button id="mus" title="Chill lo-fi music (N)">🎵 Music: Off</button><button id="mic" title="Proximity voice chat (M to mute/unmute)">🎤 Mic: Off</button><input type="range" id="vol" class="hide" min="0" max="1" step=".05" value=".5" title="Volume"><button id="edit">Customize</button><button id="leave">Leave café</button></div></div>
@@ -175,7 +176,7 @@ textarea{font:inherit;width:100%;box-sizing:border-box;padding:8px 10px;border-r
   <div id="polpl"></div>
   <canvas id="polc" width="760" height="400" style="margin-top:8px"></canvas>
   <div class="small" id="poltray" style="margin:4px 0;text-align:center"></div>
-  <div id="polctl" class="hide" style="display:flex;gap:10px;align-items:center;justify-content:center;flex-wrap:wrap"><span class="small">Power</span><input id="polpw" type="range" min="10" max="100" value="60" style="width:min(220px,50vw);margin:0"><span class="small" id="polpwv" style="min-width:36px">60%</span><button class="op" id="polgo">🎱 Shoot</button></div>
+  <div id="polctl" class="hide" style="display:flex;gap:10px;align-items:center;justify-content:center;flex-wrap:wrap"><span class="small">Power</span><input id="polpw" type="range" min="10" max="100" value="60" style="width:min(220px,50vw);margin:0"><span class="small" id="polpwv" style="min-width:36px">60%</span><button class="op" id="polgo" title="Shortcut: Space or Enter">🎱 Shoot (Space)</button></div>
   <div id="polbtn" style="display:flex;gap:6px;flex-wrap:wrap;margin-top:8px;justify-content:center"></div></div></div>
 <div class="ov hide" id="ttt"><div class="card" style="max-width:420px;width:min(420px,96vw);max-height:96vh;overflow:auto;text-align:left;box-sizing:border-box">
   <div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><b style="font-size:20px">⭕ Tic-tac-toe</b><button class="op" id="tttx">✕</button></div>
@@ -206,9 +207,29 @@ const _sceneAdd=scene.add.bind(scene);
 function UPSTART(){CURF=1;scene.add=function(){for(const o of arguments){if(o.isLight){o.position.y+=F1;_sceneAdd(o)}else upper.add(o)}return scene}}
 function ROUTE(g){scene.add=function(){for(const o of arguments)g.add(o);return scene}}
 function UPEND(){CURF=0;scene.add=_sceneAdd}
-const ST={x0:1.2,x1:7.2,z0:-6.0,z1:-4.2}; // staircase footprint (rises toward +x)
-function stairT(x,z){return x>=ST.x0&&x<=ST.x1&&z>=ST.z0&&z<=ST.z1?Math.max(0,Math.min(1,(x-ST.x0)/(ST.x1-ST.x0))):-1}
-function gyAt(x,z,f){const t=stairT(x,z);return t>=0?t*F1:(f|0)*F1}
+// spiral staircase: centre, outer radius, 1.5 turns, entrance gap on the west side (ground floor) and east side (upstairs)
+const SP={x:4.3,z:-4.3,R:1.9,r0:.5,g:.42,N:24,TOT:3*Math.PI,aB:Math.PI,aT:0};
+// camera collision: the orbiting camera is pulled toward the player so it never ends up inside (or behind) a wall.
+// It may still rise over the walls when tilted high enough to look down into the room.
+var camT=1;
+function camClip(cx,cz,hy,vx,vy,vz){
+  if(cx>3&&cx<5&&Math.abs(cz-D/2)<1.7)return 1; // standing in the doorway
+  const inside=Math.abs(cx)<W/2-.3&&Math.abs(cz)<D/2-.3,top=inside?(me.on&&me.f===1?F1+5.0:5.0)+.4:F1+8.8;
+  if(vy>1e-6&&(top-hy)/vy<=1)return 1; // tilted high enough to look over the walls
+  let tm=1;
+  if(inside){const ix=W/2-.5,iz=D/2-.5; // stay inside the room
+    if(vx>1e-9)tm=Math.min(tm,(ix-cx)/vx);else if(vx<-1e-9)tm=Math.min(tm,(-ix-cx)/vx);
+    if(vz>1e-9)tm=Math.min(tm,(iz-cz)/vz);else if(vz<-1e-9)tm=Math.min(tm,(-iz-cz)/vz)}
+  else{const ex=W/2+.5,ez=D/2+.5;let lo=-1e9,hi=1e9,miss=false; // outside: stop before the building
+    for(const [c,v,e] of [[cx,vx,ex],[cz,vz,ez]]){if(Math.abs(v)<1e-9){if(Math.abs(c)>=e)miss=true}else{const t1=(-e-c)/v,t2=(e-c)/v;lo=Math.max(lo,Math.min(t1,t2));hi=Math.min(hi,Math.max(t1,t2))}}
+    if(!miss&&lo<hi&&hi>0&&lo<1)tm=Math.max(0,lo)}
+  return Math.max(.02,tm)}
+function spIn(x,z){return Math.hypot(x-SP.x,z-SP.z)<SP.R+.1}
+function spU(x,z,prev){const t=((Math.atan2(z-SP.z,x-SP.x)-SP.aB)%(2*Math.PI)+2*Math.PI)%(2*Math.PI);let best=null,bd=1e9;const pv=prev==null?0:prev;
+  for(const u of [t-2*Math.PI,t,t+2*Math.PI]){if(u<-SP.g-.001||u>SP.TOT+SP.g+.001)continue;const d=Math.abs(u-pv);if(d<bd){bd=d;best=u}}return best==null?pv:best}
+function spY(u){if(u<=0)return 0;if(u>=SP.TOT)return F1;return Math.min(SP.N,Math.floor(u/(SP.TOT/SP.N))+1)/SP.N*F1}
+function spBlocked(x,z,f){const dx=x-SP.x,dz=z-SP.z,d=Math.sqrt(dx*dx+dz*dz);if(d>SP.R+.6)return false;if(d<SP.r0)return true;
+  if(d>SP.R-.1){const gc=f?SP.aT:SP.aB,da=Math.abs((((Math.atan2(dz,dx)-gc+Math.PI)%(2*Math.PI))+2*Math.PI)%(2*Math.PI)-Math.PI);return da>SP.g}return false}
 const ren=new THREE.WebGLRenderer({antialias:true});ren.setSize(innerWidth,innerHeight);ren.setPixelRatio(Math.min(devicePixelRatio,2));
 ren.shadowMap.enabled=true;ren.shadowMap.type=THREE.PCFSoftShadowMap;ren.toneMapping=THREE.ACESFilmicToneMapping;ren.toneMappingExposure=1.3;document.body.prepend(ren.domElement);
 const onResize=()=>{cam.aspect=innerWidth/innerHeight;cam.updateProjectionMatrix();ren.setSize(innerWidth,innerHeight)};addEventListener('resize',onResize);addEventListener('orientationchange',()=>setTimeout(onResize,250));if(window.visualViewport)visualViewport.addEventListener('resize',onResize);
@@ -224,7 +245,7 @@ function label(t,x,z,y=.05,s=3){const c=document.createElement('canvas');c.width
 const W=26,D=18;
 const obs=[];function obB(x,z,hw,hd,f){obs.push({x,z,hw,hd,f:f===undefined?CURF:f})}function obC(x,z,r,f){obs.push({x,z,r,f:f===undefined?CURF:f})}
 function obBoth(x,z,hw,hd){obB(x,z,hw,hd,0);obB(x,z,hw,hd,1)}
-function blocked(x,z,f){f=f|0;for(const o of obs){if((o.f|0)!==f)continue;if(o.r){if(Math.hypot(x-o.x,z-o.z)<o.r+.3)return true}else{const dx=Math.max(Math.abs(x-o.x)-o.hw,0),dz=Math.max(Math.abs(z-o.z)-o.hd,0);if(dx*dx+dz*dz<.09)return true}}return false}
+function blocked(x,z,f){f=f|0;if(spBlocked(x,z,f))return true;for(const o of obs){if((o.f|0)!==f)continue;if(o.r){if(Math.hypot(x-o.x,z-o.z)<o.r+.3)return true}else{const dx=Math.max(Math.abs(x-o.x)-o.hw,0),dz=Math.max(Math.abs(z-o.z)-o.hd,0);if(dx*dx+dz*dz<.09)return true}}return false}
 function mk(w,h,fn){const c=document.createElement('canvas');c.width=w;c.height=h;fn(c.getContext('2d'),w,h);const t=new THREE.CanvasTexture(c);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.anisotropy=8;return t}
 function rep(t,x,y){const c=t.clone();c.needsUpdate=true;c.repeat.set(x,y);return c}
 function grain(g,w,h,a){for(let i=0;i<w*h/5;i++){g.fillStyle='rgba('+(Math.random()<.5?'0,0,0':'255,255,255')+','+Math.random()*a+')';g.fillRect(Math.random()*w,Math.random()*h,1+Math.random()*2,1+Math.random()*2)}}
@@ -398,7 +419,7 @@ const DESKS=[];function desk(x,z){DESKS.push({x,z});box(2,.1,1.1,0xffffff,x,1,z,
 function round(x,z){cyl(1.6,.1,0xffffff,x,1,z,{map:deskT,roughness:.45});obC(x,z,1.6);cyl(.12,1,0x3b2314,x,.5,z);
   for(let i=0;i<5;i++){const a=i*Math.PI*2/5;chair(x+Math.sin(a)*2.2,z+Math.cos(a)*2.2,a+Math.PI)}
   box(.6,.03,.45,0xf4f0e8,x+.5,1.07,z);cyl(.12,.2,0xffffff,x-.4,1.15,z+.3)}
-round(-2,0);round(3,0);round(0,5.5);
+round(-2,0);round(0,5.5);
 // lounge
 box(12,.03,8,0xffffff,8.5,.015,0,{map:rugT,roughness:1});
 function sofa(x,z,ry){const g=new THREE.Group();
@@ -425,7 +446,7 @@ sofa(9,-3.5,0);sofa(9,3.5,Math.PI);sofa(11.8,0,-Math.PI/2);cyl(1,.1,0x4a2f1b,8.5
 function avatarOld(hex){const g=new THREE.Group();const m=M(hex);
   const b=new THREE.Mesh(new THREE.CylinderGeometry(.28,.35,.9,14),m);b.position.y=.65;b.castShadow=true;g.add(b);
   const h=new THREE.Mesh(new THREE.SphereGeometry(.28,16,12),M(0xf1c9a5));h.position.y=1.38;h.castShadow=true;g.add(h);scene.add(g);return g}
-const me={x:0,z:8,yaw:0,color:0xe8a35c+Math.floor(Math.random()*0x2020),name:'',on:false,f:0,gy:0};
+const me={x:0,z:8,yaw:0,color:0xe8a35c+Math.floor(Math.random()*0x2020),name:'',on:false,f:0,gy:0,ty:0,su:null};
 let meMesh=avatar(look);meMesh.position.set(me.x,0,me.z);
 const peerMesh=new Map();
 let room=null;
@@ -455,7 +476,7 @@ function walkable(x,z,f){
 function zoneName(){if(me.f===1)return 'Games floor';if(me.z>D/2)return 'Patio';return me.x<-5?'Quiet zone':me.x>4?'Lounge':'Group tables'}
 let lastSend=0;
 function sendPresence(force){if(!room||!me.on)return;const t=performance.now();if(!force&&t-lastSend<120)return;lastSend=t;
-  room.presence({name:me.name,x:+me.x.toFixed(2),z:+me.z.toFixed(2),c:me.color,s:me.seat?1:0,yw:+me.yaw.toFixed(2),lk:look,tk:me.tk||'',hp:me.help?1:0,em:me.em||null,cid:CHID,fl:me.f|0,cm:MODAL==='chs'?1:0}).catch(()=>{})}
+  room.presence({name:me.name,x:+me.x.toFixed(2),z:+me.z.toFixed(2),c:me.color,s:me.seat?1:0,yw:+me.yaw.toFixed(2),lk:look,tk:me.tk||'',hp:me.help?1:0,em:me.em||null,cid:CHID,fl:me.f|0,gy:+me.gy.toFixed(2),cm:MODAL==='chs'?1:0}).catch(()=>{})}
 
 function refreshPeers(list){
   const seen=new Set();
@@ -465,20 +486,35 @@ function refreshPeers(list){
     {const k=JSON.stringify(p.presence.lk||0);if(o.k!==k){o.k=k;if(o.body)o.g.remove(o.body);o.body=avatar(p.presence.lk,true);o.g.add(o.body);if(o.pet)o.g.remove(o.pet);o.pet=mkPet(((p.presence.lk||{}).pt)|0);if(o.pet){o.g.add(o.pet);o.pet.userData.w={x:o.g.position.x,z:o.g.position.z,ry:0}}}}
     {const nm=String(p.presence.name).slice(0,14),tt=String(p.presence.tk||'').slice(0,40),kk=nm+'|'+tt;if(o.tk!==kk){o.tk=kk;drawTag(o.tg,nm,tt)}o.nm=nm;o.tt=tt;
       const h=p.presence.hp?1:0;if(o.hp===0&&h)addMsg('café',nm+' needs help! Open Who’s here to join them.',false);o.hp=h;
-      const e=p.presence.em;if(e&&e[1]!==o.es){if(o.es!==undefined&&o.body)playOn(o.body,e[0],o.g);o.es=e[1]}else if(!e&&o.es===undefined)o.es=0}o.tx=p.presence.x||0;o.tz=p.presence.z||0;o.s=p.presence.s;o.yw=p.presence.yw||0;o.cid=p.presence.cid||'';o.fl=p.presence.fl|0;o.cm=p.presence.cm?1:0});
+      const e=p.presence.em;if(e&&e[1]!==o.es){if(o.es!==undefined&&o.body)playOn(o.body,e[0],o.g);o.es=e[1]}else if(!e&&o.es===undefined)o.es=0}o.tx=p.presence.x||0;o.tz=p.presence.z||0;o.s=p.presence.s;o.yw=p.presence.yw||0;o.cid=p.presence.cid||'';o.fl=p.presence.fl|0;o.tgy=typeof p.presence.gy==='number'?p.presence.gy:o.fl*F1;o.cm=p.presence.cm?1:0});
   for(const [k,o] of peerMesh)if(!seen.has(k)){scene.remove(o.g);peerMesh.delete(k)}
   $('who').textContent=(me.on?peerMesh.size+1:peerMesh.size)+' studying'}
 
 // timer (shared via room events)
-const T={mode:'focus',left:1500,running:false,end:0};
+const T={mode:'focus',left:1500,running:false,end:0,fd:1500,bd:300};
+try{const c=JSON.parse(localStorage.getItem('cafeTimerCfg')||'{}');if(c.f>=1&&c.f<=180)T.fd=Math.round(c.f)*60;if(c.b>=1&&c.b<=60)T.bd=Math.round(c.b)*60}catch(e){}
+T.left=T.fd;
 function fmt(s){s=Math.max(0,Math.round(s));return String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0')}
 function drawT(){$('time').textContent=fmt(T.left);$('mode').textContent=T.mode==='focus'?'Focus session':'Coffee break';$('go').textContent=T.running?'Pause':'Start'}
 function applyT(s){Object.assign(T,s);if(T.running)T.end=Date.now()+T.left*1000;drawT()}
 function pushT(){if(room)room.emit('timer',{mode:T.mode,left:T.left,running:T.running}).catch(()=>{})}
-$('go').onclick=()=>{applyT({running:!T.running});pushT()};
-$('rst').onclick=()=>{applyT({running:false,left:T.mode==='focus'?1500:300});pushT()};
-$('swap').onclick=()=>{const f=T.mode==='focus';applyT({mode:f?'break':'focus',left:f?300:1500,running:false});pushT()};
-setInterval(()=>{if(!T.running)return;T.left=(T.end-Date.now())/1000;if(T.left<=0){T.left=0;T.running=false;try{new AudioContext().resume()}catch(e){}}drawT()},250);
+$('go').onclick=()=>{try{vctx()}catch(e){}applyT({running:!T.running});pushT()};
+$('rst').onclick=()=>{applyT({running:false,left:T.mode==='focus'?T.fd:T.bd});pushT()};
+$('swap').onclick=()=>{const f=T.mode==='focus';applyT({mode:f?'break':'focus',left:f?T.bd:T.fd,running:false});pushT()};
+// adjustable durations (saved on this device); changing them while paused updates the clock right away
+function cfgT(){const cl=(id,lo,hi,d)=>{const v=$(id).value,n=+v;return v===''||!isFinite(n)?d:Math.max(lo,Math.min(hi,Math.round(n)))},f=cl('fmin',1,180,25),b=cl('bmin',1,60,5);
+  T.fd=f*60;T.bd=b*60;$('fmin').value=f;$('bmin').value=b;try{localStorage.setItem('cafeTimerCfg',JSON.stringify({f,b}))}catch(e){}
+  if(!T.running){applyT({left:T.mode==='focus'?T.fd:T.bd});pushT()}}
+$('fmin').value=T.fd/60;$('bmin').value=T.bd/60;
+['fmin','bmin'].forEach(id=>{$(id).addEventListener('change',cfgT);$(id).addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();cfgT();e.target.blur()}})});
+// alarm when the timer reaches zero: a four-note chime repeated four times (+ vibration, chat note, flashing tab title)
+function alarm(){try{const c=vctx();if(!c)return;if(c.state==='suspended')c.resume();const t0=c.currentTime+.05;
+  for(let r=0;r<4;r++)[880,1108.7,1318.5,1760].forEach((f,i)=>{const o=c.createOscillator(),g=c.createGain(),t=t0+r*1.3+i*.16;o.type='sine';o.frequency.value=f;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.22,t+.02);g.gain.exponentialRampToValueAtTime(.0008,t+.9);o.connect(g);g.connect(c.destination);o.start(t);o.stop(t+.95)})}catch(e){}}
+function timerDone(){const f=T.mode==='focus';alarm();addMsg('café',f?'⏰ Focus session complete! Time for a break.':'☕ Break over — back to focus!',false);
+  try{if(navigator.vibrate)navigator.vibrate([300,150,300,150,500])}catch(e){}
+  const t0=document.title;let n=0;const id=setInterval(()=>{document.title=n++%2?t0:'⏰ Time’s up!';if(n>10){clearInterval(id);document.title=t0}},700)}
+$('tsnd').onclick=()=>{try{vctx()}catch(e){}alarm()};
+setInterval(()=>{if(!T.running)return;T.left=(T.end-Date.now())/1000;if(T.left<=0){T.left=0;T.running=false;timerDone()}drawT()},250);
 
 // join / leave
 async function joinCafe(){
@@ -539,17 +575,19 @@ function tick(){requestAnimationFrame(tick);const dt=Math.min(clock.getDelta(),.
     let f=(keys.KeyW||keys.ArrowUp?1:0)-(keys.KeyS||keys.ArrowDown?1:0),r=(keys.KeyD||keys.ArrowRight?1:0)-(keys.KeyA||keys.ArrowLeft?1:0);if(Math.hypot(joy.x,joy.y)>.25){f=-joy.y;r=joy.x}if(MODAL){f=0;r=0}
     me.mv=0;if((f||r)&&me.seat)stand();if(f||r){const sp=(keys.ShiftLeft||keys.ShiftRight?7.2:4.2)*dt,sy=Math.sin(camYaw),cy=Math.cos(camYaw);
       const dx=(-sy*f+cy*r),dz=(-cy*f-sy*r);const n=Math.hypot(dx,dz)||1;
-      {const nx=me.x+dx/n*sp,nz=me.z+dz/n*sp,st=blocked(me.x,me.z,me.f);const wk=walkable(me.x,me.z,me.f);if((!wk||walkable(nx,me.z,me.f))&&(st||!blocked(nx,me.z,me.f)))me.x=nx;if((!wk||walkable(me.x,nz,me.f))&&(st||!blocked(me.x,nz,me.f)))me.z=nz;const stt=stairT(me.x,me.z);if(stt>=0)me.f=stt>.5?1:0}
+      {const nx=me.x+dx/n*sp,nz=me.z+dz/n*sp,st=blocked(me.x,me.z,me.f);const wk=walkable(me.x,me.z,me.f);if((!wk||walkable(nx,me.z,me.f))&&(st||!blocked(nx,me.z,me.f)))me.x=nx;if((!wk||walkable(me.x,nz,me.f))&&(st||!blocked(me.x,nz,me.f)))me.z=nz;if(spIn(me.x,me.z)){me.su=spU(me.x,me.z,me.su!=null?me.su:(me.f?SP.TOT:0));me.f=me.su/SP.TOT>.5?1:0;me.ty=spY(me.su)}else{me.su=null;me.ty=me.f*F1}}
       me.yaw=Math.atan2(dx,dz);me.mv=1;me.lm=performance.now();sendPresence()}
-    me.gy=gyAt(me.x,me.z,me.f);meMesh.position.set(me.x,me.gy+(me.seat?-.25:0),me.z);meMesh.rotation.y=me.yaw;meMesh.position.y+=(anim(meMesh,me.seat?2:me.mv?1:0,clock.elapsedTime)||0)+(me.seat&&me.seat.sofa?.29:0);if(mePet)petFollow(mePet,me.x,me.z,me.yaw,null,clock.elapsedTime,dt,me.gy);$('zone').textContent=zoneName()}
-  for(const o of peerMesh.values()){const mv=Math.hypot(o.tx-o.g.position.x,o.tz-o.g.position.z)>.03;o.g.position.x+=(o.tx-o.g.position.x)*.2;o.g.position.z+=(o.tz-o.g.position.z)*.2;const pgy=gyAt(o.tx,o.tz,o.fl);o.g.position.y+=((o.s?-.25:0)+pgy-o.g.position.y)*.2;o.g.visible=FMODE==='out'||(o.fl|0)===me.f||stairT(o.tx,o.tz)>=0;o.g.rotation.y=o.yw||0;if(o.body)o.body.position.y=(anim(o.body,o.s?2:mv?1:0,clock.elapsedTime)||0)+(o.s&&o.tx>6.5?.29:0);if(o.pet)petFollow(o.pet,o.g.position.x,o.g.position.z,o.g.rotation.y,o.g,clock.elapsedTime,dt,pgy)}
+    {const dgy=me.ty-me.gy;me.gy=Math.abs(dgy)<.003?me.ty:me.gy+dgy*Math.min(1,dt*18)}meMesh.position.set(me.x,me.gy+(me.seat?-.25:0),me.z);meMesh.rotation.y=me.yaw;meMesh.position.y+=(anim(meMesh,me.seat?2:me.mv?1:0,clock.elapsedTime)||0)+(me.seat&&me.seat.sofa?.29:0);if(mePet)petFollow(mePet,me.x,me.z,me.yaw,null,clock.elapsedTime,dt,me.gy);$('zone').textContent=zoneName()}
+  for(const o of peerMesh.values()){const mv=Math.hypot(o.tx-o.g.position.x,o.tz-o.g.position.z)>.03;o.g.position.x+=(o.tx-o.g.position.x)*.2;o.g.position.z+=(o.tz-o.g.position.z)*.2;const pgy=o.tgy;o.g.position.y+=((o.s?-.25:0)+pgy-o.g.position.y)*.2;o.g.visible=FMODE==='out'||(o.fl|0)===me.f||spIn(o.tx,o.tz);o.g.rotation.y=o.yw||0;if(o.body)o.body.position.y=(anim(o.body,o.s?2:mv?1:0,clock.elapsedTime)||0)+(o.s&&o.tx>6.5?.29:0);if(o.pet)petFollow(o.pet,o.g.position.x,o.g.position.z,o.g.rotation.y,o.g,clock.elapsedTime,dt,pgy)}
   updFloors();updFx();meTag.position.set(meMesh.position.x,meMesh.position.y+2.7,meMesh.position.z);const pv=!$('join').classList.contains('hide');
   if(pv){const sm=innerWidth<700;cam.setViewOffset(innerWidth,innerHeight,sm?0:-innerWidth*.2,sm?-innerHeight*.2:0,innerWidth,innerHeight);const a=camYaw+clock.elapsedTime*.35;cam.position.set(me.x+Math.sin(a)*3.4,1.6,me.z+Math.cos(a)*3.4);meMesh.position.y=anim(meMesh,0,clock.elapsedTime)||0;if(mePet)petFollow(mePet,me.x,me.z,me.yaw,null,clock.elapsedTime,dt);cam.lookAt(me.x,1.05,me.z);ren.render(scene,cam);return}
   if(cam.view&&cam.view.enabled)cam.clearViewOffset();
   const fp=!!(SET.fp&&me.on);meMesh.visible=me.on;if(fp)meMesh.visible=false;
   if(fp){const cp=Math.cos(fpPitch),sy=Math.sin(camYaw),cy=Math.cos(camYaw);cam.position.set(me.x-sy*.12,meMesh.position.y+1.5,me.z-cy*.12);cam.lookAt(cam.position.x-sy*cp,cam.position.y+Math.sin(fpPitch),cam.position.z-cy*cp);ren.render(scene,cam);return}
   const cx=me.on?me.x:0,cz=me.on?me.z:2,d=9,by=me.on?me.gy:0;
-  cam.position.set(cx+Math.sin(camYaw)*d*Math.cos(camPitch),by+d*Math.sin(camPitch)+1.5,cz+Math.cos(camYaw)*d*Math.cos(camPitch));
+  const ox=Math.sin(camYaw)*d*Math.cos(camPitch),oy=d*Math.sin(camPitch),oz=Math.cos(camYaw)*d*Math.cos(camPitch);
+  const tt=camClip(cx,cz,by+1.5,ox,oy,oz);camT+=(tt-camT)*(tt<camT?.6:.1);
+  cam.position.set(cx+ox*camT,by+1.5+oy*camT,cz+oz*camT);
   cam.lookAt(cx,by+1,cz);ren.render(scene,cam)}
 // ---- room codes ----
 var base=null,code='',unsubs=[];
@@ -636,8 +674,8 @@ function zoneOf(x,f){return f?'Games floor':x<-5?'Quiet zone':x>4?'Lounge':'Grou
 function renderWho(){const L=$('wholist');L.textContent='';const rows=[{n:(me.name||'You')+' (you)',z:zoneOf(me.x,me.f),t:me.tk,h:me.help,me:1}];for(const o of peerMesh.values())rows.push({n:o.nm||'Guest',z:zoneOf(o.tx,o.fl),t:o.tt,h:o.hp,o});
   if(rows.length===1){const d=document.createElement('div');d.textContent='Nobody else is here yet. Share your room code!';L.append(d)}
   rows.forEach(r=>{const d=document.createElement('div');d.className='wrow';const a=document.createElement('div'),b=document.createElement('b');b.textContent=(r.h?'🙋 ':'')+r.n;a.append(b,document.createElement('br'),document.createTextNode(r.z+(r.t?' · '+r.t:'')));d.append(a);if(!r.me){const g=document.createElement('button');g.className='op';g.textContent=r.h?'Help':'Join';g.onclick=()=>goTo(r.o);d.append(g)}L.append(d)})}
-function goTo(o){if(!me.on||!o)return;if(me.seat)stand();const tx=o.g.position.x,tz=o.g.position.z;let best=null;for(let r=1.1;r<2.7&&!best;r+=.5)for(let i=0;i<12;i++){const a=i*Math.PI/6,x=tx+Math.sin(a)*r,z=tz+Math.cos(a)*r;if(!blocked(x,z,o.fl|0)&&Math.abs(x)<W/2-1&&z>-D/2+2&&z<D/2-1&&stairT(x,z)<0){best={x,z};break}}
-  if(best){me.f=o.fl|0;me.x=best.x;me.z=best.z;me.yaw=Math.atan2(tx-best.x,tz-best.z);sendPresence(true);addMsg('café','You joined '+(o.nm||'a friend')+'.',false)}}
+function goTo(o){if(!me.on||!o)return;if(me.seat)stand();const tx=o.g.position.x,tz=o.g.position.z;let best=null;for(let r=1.1;r<2.7&&!best;r+=.5)for(let i=0;i<12;i++){const a=i*Math.PI/6,x=tx+Math.sin(a)*r,z=tz+Math.cos(a)*r;if(!blocked(x,z,o.fl|0)&&Math.abs(x)<W/2-1&&z>-D/2+2&&z<D/2-1&&Math.hypot(x-SP.x,z-SP.z)>SP.R+.7){best={x,z};break}}
+  if(best){me.f=o.fl|0;me.ty=me.f*F1;me.su=null;me.x=best.x;me.z=best.z;me.yaw=Math.atan2(tx-best.x,tz-best.z);sendPresence(true);addMsg('café','You joined '+(o.nm||'a friend')+'.',false)}}
 $('whobtn').onclick=()=>{$('whop').classList.toggle('hide');renderWho()};$('whox').onclick=()=>$('whop').classList.add('hide');
 $('helpbtn').onclick=()=>{me.help=!me.help;$('helpbtn').classList.toggle('on',me.help);sendPresence(true)};
 // ---- settings + touch ----
@@ -703,7 +741,7 @@ tick();
 // Everyone in the room can hear you, but volume fades with distance (and is muffled through the shop wall).
 const VC={ctx:null,mic:null,nodes:new Map(),FULL:2.5,MAX:13};
 function vctx(){if(!VC.ctx){try{VC.ctx=new (window.AudioContext||window.webkitAudioContext)()}catch(e){return null}}if(VC.ctx.state==='suspended')VC.ctx.resume().catch(()=>{});return VC.ctx}
-['pointerdown','keydown','touchend','click'].forEach(ev=>addEventListener(ev,()=>{if(VC.nodes.size||VC.mic)vctx()},{passive:true}));
+['pointerdown','keydown','touchend','click'].forEach(ev=>addEventListener(ev,()=>{if(VC.nodes.size||VC.mic||T.running)vctx()},{passive:true}));
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&(VC.nodes.size||VC.mic))vctx()});
 function vDrop(id){const n=VC.nodes.get(id);if(!n)return;try{n.src.disconnect();n.gain.disconnect();n.pan.disconnect();n.an.disconnect()}catch(e){}try{n.el.srcObject=null}catch(e){}VC.nodes.delete(id)}
 window.__onVoiceLeave=vDrop;
@@ -768,6 +806,9 @@ function useSpot(){const s=nearSpot();if(!s)return;if(s.k==='fire'){fireToggle()
 setInterval(()=>{const s=nearSpot(),a=$('act');if(s){a.textContent=s.t+(matchMedia('(pointer:coarse)').matches?'':' (F)');a.classList.remove('hide')}else a.classList.add('hide')},150);
 $('act').onclick=useSpot;
 addEventListener('keydown',e=>{if(e.target.tagName==='INPUT'||e.repeat)return;if(e.key.toLowerCase()==='f')useSpot()});
+// pool: Space or Enter shoots (also works while the power slider has focus)
+addEventListener('keydown',e=>{if(MODAL!=='pol')return;const t=e.target;if(t.tagName==='INPUT'&&t.type!=='range')return;
+  if(e.code==='Space'||e.code==='Enter'){e.preventDefault();e.stopImmediatePropagation();if(!e.repeat)poolDoShoot()}},true);
 // while a modal is open it owns the keyboard (capture phase, so walking/emotes/sit/mic don't fire)
 addEventListener('keydown',e=>{if(!MODAL||e.target.tagName==='INPUT')return;
   if(e.key==='Escape'){closeModal();e.preventDefault();e.stopImmediatePropagation();return}
@@ -1556,7 +1597,7 @@ function poolUI(force){const S=POOL,i=poolMe(),sig=JSON.stringify([S.v,i,!!S.sho
   const my=poolMyTurn();let m='';
   if(S.ph==='lobby')m=S.mode==='pvp'&&S.pl.length===1?(i===0?'Waiting for an opponent to sit down…':S.pl[0].n+' is waiting for an opponent. Join them!'):'Play the CPU, or sit down and wait for another player.';
   else if(S.ph==='over')m='🏁 '+S.res;
-  else{const p=S.pl[S.turn];m=(S.shot||PA.run)?'Balls rolling…':(my?'Your shot — drag on the table to aim, set power, then Shoot.':(p?p.n+(p.id===CHID?' (you)':'')+'’s shot…':''))}
+  else{const p=S.pl[S.turn];m=(S.shot||PA.run)?'Balls rolling…':(my?'Your shot — drag on the table to aim, set power, then Shoot (Space or Enter).':(p?p.n+(p.id===CHID?' (you)':'')+'’s shot…':''))}
   $('polmsg').textContent=m+(S.lg&&S.ph!=='over'?'  '+S.lg:'');
   const P=$('polpl');P.textContent='';S.pl.forEach((p,k)=>{const r=document.createElement('div');r.className='upl'+(S.ph==='play'&&S.turn===k?' turn':'');const nm=document.createElement('span');nm.className='un';
     nm.textContent=(S.ph==='play'&&S.turn===k?'👉 ':'')+p.n+(p.id===CHID?' (you)':'')+(gAway(p.id)?' (away)':'');const gt=document.createElement('span');gt.className='small';gt.textContent=S.grp[k]==='s'?'solids':S.grp[k]==='t'?'stripes':'';
@@ -1636,14 +1677,16 @@ SPOTS.push({k:'snk',x:SNKP.x,z:SNKP.z+.3,f:1,t:'🐍 Play Snake'},{k:'pol',x:PT.
 snkReset();
 
 // ---- second floor: slab with a stairwell, upper walls, stairs and a roof ----
+function spRing(gc,h){const dk=0x3b2314,M2=36,a0=gc+SP.g,span=2*Math.PI-2*SP.g,r=SP.R+.05;let prev=null;
+  for(let j=0;j<=M2;j++){const a=a0+span*j/M2,x=SP.x+Math.cos(a)*r,z=SP.z+Math.sin(a)*r;cyl(.03,h,dk,x,h/2,z);
+    if(prev){const mx=(x+prev.x)/2,mz=(z+prev.z)/2,len=Math.hypot(x-prev.x,z-prev.z)+.03,ang=Math.atan2(z-prev.z,x-prev.x);const b=box(len,.06,.06,dk,mx,h,mz);b.rotation.y=-ang}
+    prev={x,z}}}
 {const dk=0x3b2314,glass={transparent:true,opacity:.16,roughness:.05,metalness:.2,depthWrite:false};
   const sh=new THREE.Shape(),X=W/2+.15,Y=D/2+.15;sh.moveTo(-X,-Y);sh.lineTo(X,-Y);sh.lineTo(X,Y);sh.lineTo(-X,Y);sh.closePath();
-  const hole=new THREE.Path();hole.moveTo(ST.x0,-ST.z1);hole.lineTo(ST.x1,-ST.z1);hole.lineTo(ST.x1,-ST.z0);hole.lineTo(ST.x0,-ST.z0);hole.closePath();sh.holes.push(hole);
+  const hole=new THREE.Path();hole.absarc(SP.x,-SP.z,SP.R+.1,0,Math.PI*2,true);sh.holes.push(hole);
   const sg=new THREE.ShapeGeometry(sh);
   const top=new THREE.Mesh(sg,M(0xffffff,{map:rep(woodT,.25,.25),roughness:.5}));top.rotation.x=-Math.PI/2;top.position.y=.002;top.receiveShadow=true;upper.add(top);
   const under=new THREE.Mesh(sg,new THREE.MeshStandardMaterial({color:0xcdb497,roughness:1,side:THREE.BackSide}));under.rotation.x=-Math.PI/2;under.position.y=F1-.03;scene.add(under);
-  // beams under the slab (ground-floor ceiling)
-  [-6,-2,2,6].forEach(z=>box(W,.22,.22,dk,0,F1-.16,z));
   UPSTART();
   // upper walls
   box(W,5.3,.3,0xffffff,0,2.35,-D/2,{map:rep(brickT,W/2.5,2.2),roughness:.9});
@@ -1652,26 +1695,24 @@ snkReset();
   // upper front: glass windows
   {const FZ=D/2;box(W,.9,.22,0xffffff,0,.45,FZ,{map:rep(deskT,W/2,1),roughness:.6});box(W,3.5,.04,0xcfeef5,0,2.65,FZ,glass).castShadow=false;box(W,.12,.2,dk,0,.95,FZ);box(W,.3,.22,dk,0,4.85,FZ);
     for(let x=-W/2;x<=W/2+.01;x+=2.6)box(.1,3.5,.18,dk,x,2.65,FZ)}
-  // ceiling (the roof's underside) and beams
+  // ceiling (the roof's underside)
   const ce=new THREE.Mesh(new THREE.PlaneGeometry(W,D),new THREE.MeshStandardMaterial({color:0xd9c3a0,roughness:1,side:THREE.BackSide}));ce.rotation.x=-Math.PI/2;ce.position.y=5.0;scene.add(ce);
-  [-6,-2,2,6].forEach(z=>box(W,.25,.25,dk,0,4.85,z));
-  // rails around the stairwell + collision
-  const cz=(ST.z0+ST.z1)/2,cx=(ST.x0+ST.x1)/2,len=ST.x1-ST.x0;
-  [ST.z0-.06,ST.z1+.06].forEach(z=>{box(len,.07,.07,dk,cx,1.0,z);for(let x=ST.x0;x<=ST.x1+.01;x+=1.2)box(.07,1,.07,dk,x,.5,z)});
-  box(.07,.07,ST.z1-ST.z0+.12,dk,ST.x0,1.0,cz);for(let z=ST.z0;z<=ST.z1+.01;z+=.9)box(.07,1,.07,dk,ST.x0,.5,z);
-  obBoth(cx,ST.z0,len/2,.05);obBoth(cx,ST.z1,len/2,.05);obB(ST.x0,cz,.05,(ST.z1-ST.z0)/2+.05,1);
+  // balustrade ring around the stairwell (gap at the top landing)
+  spRing(SP.aT,1.0);
   // warm lights + plants
   [[-5,1],[6,5]].forEach(([x,z])=>{const l=new THREE.PointLight(0xffb55e,.9,12);l.position.set(x,2.9,z);scene.add(l);cyl(.03,.9,dk,x,4.55,z);cyl(.32,.1,0xffe0a0,x,4.05,z,{emissive:0xffb865,emissiveIntensity:.9})});
   plant(-11.5,-6.4);plant(11.5,6.8,1.2);
   UPEND();
-  // the staircase itself (ground floor side): a long ramp with step lines, side walls, and a wall under the landing
-  const ang=Math.atan2(F1,len),rl=Math.sqrt(len*len+F1*F1);
-  const stepT=mk(64,64,(g,w,h)=>{g.fillStyle='#8a5a34';g.fillRect(0,0,w,h);g.fillStyle='#4a2f1b';g.fillRect(0,0,w,6);g.fillStyle='rgba(255,255,255,.12)';g.fillRect(0,6,w,4);grain(g,w,h,.12)});
-  const ramp=new THREE.Mesh(new THREE.BoxGeometry(rl,.16,ST.z1-ST.z0),M(0xffffff,{map:rep(stepT,14,1),roughness:.7}));ramp.position.set(cx,F1/2-.09,cz);ramp.rotation.z=ang;ramp.castShadow=true;ramp.receiveShadow=true;scene.add(ramp);
-  const tri=new THREE.Shape();tri.moveTo(ST.x0,0);tri.lineTo(ST.x1,0);tri.lineTo(ST.x1,F1);tri.closePath();const tg=new THREE.ExtrudeGeometry(tri,{depth:.12,bevelEnabled:false});
-  [ST.z0-.12,ST.z1].forEach(z=>{const m=new THREE.Mesh(tg,M(0x5a3820,{roughness:.8}));m.position.z=z;m.castShadow=true;scene.add(m)});
-  box(.3,F1,ST.z1-ST.z0+.24,dk,ST.x1+.15,F1/2,cz);obB(ST.x1+.15,cz,.15,(ST.z1-ST.z0)/2+.05,0);
-  label('⬆ Games upstairs',ST.x0-1.1,cz,2.7,2.6);
+  // the spiral staircase: central pole, 24 wooden treads, a helical handrail and balusters
+  spRing(SP.aB,.95);
+  const tdk=M(0x7a4a2b,{roughness:.7}),du=SP.TOT/SP.N,rIn=.22,rOut=SP.R-.1,rc=(rIn+rOut)/2;
+  const pole=new THREE.Mesh(new THREE.CylinderGeometry(.2,.2,F1+1.0,16),M(dk,{roughness:.6}));pole.position.set(SP.x,(F1+1.0)/2,SP.z);pole.castShadow=true;scene.add(pole);
+  for(let k=0;k<SP.N;k++){const a=SP.aB+(k+.5)*du,top=(k+1)/SP.N*F1,t=new THREE.Mesh(new THREE.BoxGeometry(rOut-rIn,.12,.8),tdk);
+    t.position.set(SP.x+Math.cos(a)*rc,top-.06,SP.z+Math.sin(a)*rc);t.rotation.y=-a;t.castShadow=true;t.receiveShadow=true;scene.add(t);
+    if(k%2===0){const bx=SP.x+Math.cos(a)*(SP.R-.15),bz=SP.z+Math.sin(a)*(SP.R-.15);cyl(.022,1.0,dk,bx,top+.5,bz)}}
+  class HelixC extends THREE.Curve{getPoint(t,target){const u=t*SP.TOT,a=SP.aB+u,r=SP.R-.15;return (target||new THREE.Vector3()).set(SP.x+Math.cos(a)*r,u/SP.TOT*F1+1.11,SP.z+Math.sin(a)*r)}}
+  {const rail=new THREE.Mesh(new THREE.TubeGeometry(new HelixC(),160,.035,6,false),M(dk,{roughness:.5}));rail.castShadow=true;scene.add(rail)}
+  label('⬆ Games upstairs',SP.x-SP.R-1.6,SP.z,2.7,2.6);
   // roof: a hip roof you can see from outside; it hides while you're inside so you can see in
   roofG=new THREE.Group();_sceneAdd(roofG);
   const a=W/2+.7,b=D/2+.7,h=3.2,y0=F1+5.0,rr=b*.9,Rx=a-rr;
