@@ -215,10 +215,10 @@ function UPEND(){CURF=0;scene.add=_sceneAdd}
 const SP={x:4.3,z:-4.3,R:1.9,r0:.5,g:.42,N:24,TOT:3*Math.PI,aB:Math.PI,aT:0};
 // camera collision: the orbiting camera is pulled toward the player so it never ends up inside (or behind) a wall.
 // It may still rise over the walls when tilted high enough to look down into the room.
-var camT=1;
+var camT=1,camTop=5.4;
 function camClip(cx,cz,hy,vx,vy,vz){
   if(cx>3&&cx<5&&Math.abs(cz-D/2)<1.7)return 1; // standing in the doorway
-  const inside=Math.abs(cx)<W/2-.3&&Math.abs(cz)<D/2-.3,top=inside?(me.on&&me.f===1?F1+5.0:5.0)+.4:F1+8.8;
+  const inside=Math.abs(cx)<W/2-.3&&Math.abs(cz)<D/2-.3;camTop+=((me.on&&me.f===1?F1+5.0:5.0)+.4-camTop)*.06;const top=inside?camTop:F1+8.8;
   if(vy>1e-6&&(top-hy)/vy<=1)return 1; // tilted high enough to look over the walls
   let tm=1;
   if(inside){const ix=W/2-.5,iz=D/2-.5; // stay inside the room
@@ -231,6 +231,9 @@ function camClip(cx,cz,hy,vx,vy,vz){
 function spIn(x,z){return Math.hypot(x-SP.x,z-SP.z)<SP.R+.1}
 function spU(x,z,prev){const t=((Math.atan2(z-SP.z,x-SP.x)-SP.aB)%(2*Math.PI)+2*Math.PI)%(2*Math.PI);let best=null,bd=1e9;const pv=prev==null?0:prev;
   for(const u of [t-2*Math.PI,t,t+2*Math.PI]){if(u<-SP.g-.001||u>SP.TOT+SP.g+.001)continue;const d=Math.abs(u-pv);if(d<bd){bd=d;best=u}}return best==null?pv:best}
+// staircase rules: inside the stairwell your position along the spiral (su) must change smoothly, and you can only get in through the doorway at the bottom or top
+function spOk(x,z){if(!spIn(x,z))return true;const u=spU(x,z,me.su!=null?me.su:(me.f?SP.TOT:0));return me.su!=null?Math.abs(u-me.su)<=Math.PI:Math.abs(u-(me.f?SP.TOT:0))<=SP.g+.12}
+function spSync(){if(spIn(me.x,me.z)){me.su=spU(me.x,me.z,me.su!=null?me.su:(me.f?SP.TOT:0));me.f=me.su/SP.TOT>.5?1:0;me.ty=spY(me.su)}else{me.su=null;me.ty=me.f*F1}}
 function spY(u){if(u<=0)return 0;if(u>=SP.TOT)return F1;return Math.min(SP.N,Math.floor(u/(SP.TOT/SP.N))+1)/SP.N*F1}
 function spBlocked(x,z,f){const dx=x-SP.x,dz=z-SP.z,d=Math.sqrt(dx*dx+dz*dz);if(d>SP.R+.6)return false;if(d<SP.r0)return true;
   if(d>SP.R-.1){const gc=f?SP.aT:SP.aB,da=Math.abs((((Math.atan2(dz,dx)-gc+Math.PI)%(2*Math.PI))+2*Math.PI)%(2*Math.PI)-Math.PI);return da>SP.g}return false}
@@ -610,7 +613,10 @@ function tick(){requestAnimationFrame(tick);const nw=performance.now(),fi=(typeo
     let f=(keys.KeyW||keys.ArrowUp?1:0)-(keys.KeyS||keys.ArrowDown?1:0),r=(keys.KeyD||keys.ArrowRight?1:0)-(keys.KeyA||keys.ArrowLeft?1:0);if(Math.hypot(joy.x,joy.y)>.25){f=-joy.y;r=joy.x}if(MODAL){f=0;r=0}
     me.mv=0;if((f||r)&&me.seat)stand();if(f||r){const sp=(keys.ShiftLeft||keys.ShiftRight?7.2:4.2)*dt,sy=Math.sin(camYaw),cy=Math.cos(camYaw);
       const dx=(-sy*f+cy*r),dz=(-cy*f-sy*r);const n=Math.hypot(dx,dz)||1;
-      {const nx=me.x+dx/n*sp,nz=me.z+dz/n*sp,st=blocked(me.x,me.z,me.f);const wk=walkable(me.x,me.z,me.f);if((!wk||walkable(nx,me.z,me.f))&&(st||!blocked(nx,me.z,me.f)))me.x=nx;if((!wk||walkable(me.x,nz,me.f))&&(st||!blocked(me.x,nz,me.f)))me.z=nz;if(spIn(me.x,me.z)){me.su=spU(me.x,me.z,me.su!=null?me.su:(me.f?SP.TOT:0));me.f=me.su/SP.TOT>.5?1:0;me.ty=spY(me.su)}else{me.su=null;me.ty=me.f*F1}}
+      {const ns=Math.max(1,Math.ceil(sp/.18)),stp=sp/ns; // small sub-steps so a lag spike or sprint can never carry you through a wall
+       for(let q=0;q<ns;q++){const nx=me.x+dx/n*stp,nz=me.z+dz/n*stp,st=blocked(me.x,me.z,me.f),wk=walkable(me.x,me.z,me.f);
+         const ok=(x,z)=>(!wk||walkable(x,z,me.f))&&(st||!blocked(x,z,me.f))&&spOk(x,z);
+         if(ok(nx,me.z))me.x=nx;if(ok(me.x,nz))me.z=nz;spSync()}}
       me.yaw=Math.atan2(dx,dz);me.mv=1;me.lm=performance.now();sendPresence()}
     {const dgy=me.ty-me.gy;me.gy=Math.abs(dgy)<.003?me.ty:me.gy+dgy*Math.min(1,dt*18)}meMesh.position.set(me.x,me.gy+(me.seat?-.25:0),me.z);meMesh.rotation.y=me.yaw;meMesh.position.y+=(anim(meMesh,me.seat?2:me.mv?1:0,clock.elapsedTime)||0)+(me.seat&&me.seat.sofa?.29:0);if(mePet)petFollow(mePet,me.x,me.z,me.yaw,null,clock.elapsedTime,dt,me.gy);$('zone').textContent=zoneName()}
   for(const o of peerMesh.values()){const mv=Math.hypot(o.tx-o.g.position.x,o.tz-o.g.position.z)>.03;o.g.position.x+=(o.tx-o.g.position.x)*.2;o.g.position.z+=(o.tz-o.g.position.z)*.2;const pgy=o.tgy;o.g.position.y+=((o.s?-.25:0)+pgy-o.g.position.y)*.2;o.g.visible=FMODE==='out'||(o.fl|0)===me.f||spIn(o.tx,o.tz);o.g.rotation.y=o.yw||0;if(o.body)o.body.position.y=(anim(o.body,o.s?2:mv?1:0,clock.elapsedTime)||0)+(o.s&&o.tx>6.5?.29:0);if(o.pet)petFollow(o.pet,o.g.position.x,o.g.position.z,o.g.rotation.y,o.g,clock.elapsedTime,dt,pgy)}
@@ -1797,6 +1803,7 @@ function updFloors(){if(!roofG)return;const ins=me.on&&$('join').classList.conta
 // ---- performance pass (once, after the whole scene exists) ----
 {scene.traverse(o=>{if(o.isMesh&&o.castShadow&&o.geometry){if(!o.geometry.boundingSphere)o.geometry.computeBoundingSphere();if(o.geometry.boundingSphere.radius*Math.max(o.scale.x,o.scale.y,o.scale.z)<.2)o.castShadow=false}}); // tiny objects don't need shadows
   const bx=new THREE.Box3();scene.children.forEach(o=>{if(!(o.isMesh||o.isGroup)||o===upper||o===roofG||o===meMesh||o===mePet||(o.userData&&o.userData.legs))return;bx.setFromObject(o);if(bx.isEmpty())return;
+    const cc=bx.getCenter(new THREE.Vector3());if(Math.hypot(cc.x-SP.x,cc.z-SP.z)<SP.R+.8)return; // never hide the staircase
     if(bx.max.y<F1-.05&&bx.min.x>-W/2+.5&&bx.max.x<W/2-.5&&bx.min.z>-D/2+.5&&bx.max.z<D/2-.5)GROUNDOBJ.push(o)}); // interior furniture below the 2nd floor
   BUILT=true;applyQ()}
 </script></body></html>
