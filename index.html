@@ -100,6 +100,11 @@ textarea{font:inherit;width:100%;box-sizing:border-box;padding:8px 10px;border-r
 .op.shop{border-style:dashed}
 #pvbar{margin:6px 0;padding:6px 8px;border:1px solid var(--acc);border-radius:8px;background:rgba(232,163,92,.14)}
 #pvbar button{margin:4px 4px 0 0}
+#clog.mu .pm{display:none}
+#mutefab{position:fixed;right:24px;bottom:calc(256px + env(safe-area-inset-bottom,0px));width:44px;height:44px;border-radius:50%;font-size:20px;z-index:3;touch-action:manipulation;padding:0;-webkit-tap-highlight-color:transparent}
+#mutefab.on{background:#a33a2e;color:#fff}
+#jumpfab{position:fixed;right:92px;bottom:calc(118px + env(safe-area-inset-bottom,0px));width:56px;height:56px;border-radius:50%;font-size:24px;z-index:3;touch-action:manipulation;padding:0;-webkit-tap-highlight-color:transparent}
+#vst{display:none}
 </style></head><body>
 <div class="hud" id="hud">
   <div class="card"><div id="time">25:00</div><div class="small" id="mode">Focus session</div><input id="task" maxlength="28" placeholder="Task: e.g. Calculus ch. 4" style="width:100%;box-sizing:border-box;margin:6px 0 0;padding:5px 8px;font-size:13px">
@@ -107,9 +112,11 @@ textarea{font:inherit;width:100%;box-sizing:border-box;padding:8px 10px;border-r
     <div class="small" id="tcfg" style="margin-top:6px;display:flex;gap:6px;align-items:center;flex-wrap:wrap">Focus <input id="fmin" type="number" inputmode="numeric" min="1" max="180" value="25" aria-label="Focus minutes" style="width:48px;margin:0;padding:3px 4px;font-size:13px;text-align:center"> Break <input id="bmin" type="number" inputmode="numeric" min="1" max="60" value="5" aria-label="Break minutes" style="width:44px;margin:0;padding:3px 4px;font-size:13px;text-align:center"> min <button id="tsnd" title="Test the alarm sound" aria-label="Test the alarm sound" style="padding:3px 8px">🔔</button></div><div class="small" style="margin-top:6px">🪙 <b id="coins">0</b> coins</div></div>
   <div class="card" style="text-align:right"><div class="small" id="zone">Group tables</div><div class="small" id="who">1 studying</div><div class="small" id="vst"></div><div class="small">Room <b id="rcode">—</b> <button id="rcopy" style="padding:2px 8px;font-size:12px">Copy invite</button></div>
     <div style="margin-top:6px;display:flex;gap:6px;justify-content:flex-end;flex-wrap:wrap"><button id="whobtn">👥 Who’s here</button><button id="helpbtn">🙋 Need help</button><button id="tdbtn">📋 Tasks</button><button id="setbtn">⚙ Settings</button></div>
-    <div style="margin-top:6px;display:flex;gap:6px;justify-content:flex-end;flex-wrap:wrap;align-items:center"><button id="snd">🔊 Ambience: Off</button><button id="mus" title="Chill lo-fi music (N)">🎵 Music: Off</button><button id="mic" title="Proximity voice chat (M to mute/unmute)">🎤 Mic: Off</button><input type="range" id="vol" class="hide" min="0" max="1" step=".05" value=".5" title="Volume"><button id="edit">Customize</button><button id="leave">Leave café</button></div></div>
+    <div style="margin-top:6px;display:flex;gap:6px;justify-content:flex-end;flex-wrap:wrap;align-items:center"><button id="mutebtn" title="Mute text chat and voice chat from other players (shortcut: K)">🔊 Chat &amp; voice: On</button><button id="snd">🔊 Ambience: Off</button><button id="mus" title="Chill lo-fi music (N)">🎵 Music: Off</button><button id="mic" title="Proximity voice chat (M to mute/unmute)">🎤 Mic: Off</button><input type="range" id="vol" class="hide" min="0" max="1" step=".05" value=".5" title="Volume"><button id="edit">Customize</button><button id="leave">Leave café</button></div></div>
 </div>
 <div class="card small help">WASD / arrows to walk · Shift to sprint · E to sit or stand · F use games upstairs (arcade, chess, Uno, Snake, Pool, Tic-tac-toe) / coffee / desk pad / fireplace · T tasks · M mic (🎤 button on phones) · N music · V first-person · drag to look around</div>
+<button id="jumpfab" class="hide" aria-label="Jump" title="Jump">⬆</button>
+<button id="mutefab" class="hide" aria-label="Mute chat and voice" title="Mute chat and voice from other players">🔊</button>
 <button id="micfab" class="hide" aria-label="Voice chat: off" title="Voice chat">🎤</button>
 <button id="hideui">Hide UI</button>
 <button id="fpbtn" title="Toggle first-person view (V)">👁 First person</button>
@@ -121,6 +128,8 @@ textarea{font:inherit;width:100%;box-sizing:border-box;padding:8px 10px;border-r
 <div class="crow2"><span>Camera</span><input type="range" id="sens" min=".3" max="2.5" step=".1"></div>
 <div class="crow2"><span>Graphics</span><button class="op" data-q="low">Low</button><button class="op" data-q="med">Medium</button><button class="op" data-q="high">High</button></div>
 <div class="crow2"><span>Frame rate</span><button class="op" data-fps="30">30</button><button class="op" data-fps="60">60</button><button class="op" data-fps="0">Max</button></div>
+<div class="crow2"><span title="When you are upstairs, the furniture on the ground floor is not drawn (saves battery and heat)">Hide ground floor when upstairs</span><button class="op" data-hide="1">On</button><button class="op" data-hide="0">Off</button></div>
+<div class="crow2"><span title="Players on the other floor are not shown. Turn off to see everyone, even if they look like they are floating or under the floor">Hide players on other floors</span><button class="op" data-hidep="1">On</button><button class="op" data-hidep="0">Off</button></div>
 <div class="crow2"><span>First-person view (V)</span><button class="op" data-fp="0">Off</button><button class="op" data-fp="1">On</button></div>
 <div class="crow2"><span>Touch controls</span><button class="op" data-j="auto">Auto</button><button class="op" data-j="on">On</button><button class="op" data-j="off">Off</button></div>
 <div class="crow2"><span>Time of day</span><button class="op" data-tod="auto">Auto</button><button class="op" data-tod="day">Day</button><button class="op" data-tod="dusk">Dusk</button><button class="op" data-tod="night">Night</button></div>
@@ -239,6 +248,7 @@ function spBlocked(x,z,f){const dx=x-SP.x,dz=z-SP.z,d=Math.sqrt(dx*dx+dz*dz);if(
   if(d>SP.R-.1){const gc=f?SP.aT:SP.aB,da=Math.abs((((Math.atan2(dz,dx)-gc+Math.PI)%(2*Math.PI))+2*Math.PI)%(2*Math.PI)-Math.PI);return da>SP.g}return false}
 const _gq=(()=>{try{const r=JSON.parse(localStorage.getItem('cafeSet')||'{}');return r.v>=2&&['low','med','high'].includes(r.q)?r.q:'med'}catch(e){return 'med'}})();
 const ren=new THREE.WebGLRenderer({antialias:_gq!=='low',powerPreference:_gq==='high'?'high-performance':'low-power'});ren.setSize(innerWidth,innerHeight);ren.setPixelRatio(_gq==='low'?.75:_gq==='high'?Math.min(devicePixelRatio,1.5):1);
+var MUTED=false,mutedN=0;try{MUTED=localStorage.getItem('cafeMute')==='1'}catch(e){}
 var BUILT=false,GROUNDOBJ=[],shadowTick=0,lastFrame=0;
 ren.shadowMap.enabled=true;ren.shadowMap.type=THREE.PCFShadowMap;ren.shadowMap.autoUpdate=false; // shadows are refreshed every other frame (see ren.render below)
 const _render=ren.render.bind(ren);ren.render=function(sc,cm){if(!(shadowTick++&1))ren.shadowMap.needsUpdate=true;_render(sc,cm)};
@@ -484,13 +494,17 @@ sofa(9,-3.5,0);sofa(9,3.5,Math.PI);sofa(11.8,0,-Math.PI/2);cyl(1,.1,0x4a2f1b,8.5
 function avatarOld(hex){const g=new THREE.Group();const m=M(hex);
   const b=new THREE.Mesh(new THREE.CylinderGeometry(.28,.35,.9,14),m);b.position.y=.65;b.castShadow=true;g.add(b);
   const h=new THREE.Mesh(new THREE.SphereGeometry(.28,16,12),M(0xf1c9a5));h.position.y=1.38;h.castShadow=true;g.add(h);scene.add(g);return g}
-const me={x:0,z:8,yaw:0,color:0xe8a35c+Math.floor(Math.random()*0x2020),name:'',on:false,f:0,gy:0,ty:0,su:null};
+const me={x:0,z:8,yaw:0,color:0xe8a35c+Math.floor(Math.random()*0x2020),name:'',on:false,f:0,gy:0,ty:0,su:null,jy:0,jv:0,jc:0};
 let meMesh=avatar(look);meMesh.position.set(me.x,0,me.z);
 const peerMesh=new Map();
 let room=null;
 const keys={};
 function clearKeys(){for(const k in keys)delete keys[k];if(typeof joy!=='undefined'){joy.x=joy.y=0;const kn=document.getElementById('knob');if(kn){kn.style.left=kn.style.top='34px'}}}
 addEventListener('keydown',e=>{if(e.target.tagName==='INPUT')return;keys[e.code]=1;if(e.metaKey)clearKeys()});
+// Space = jump (not while a window is open, while typing, or while sitting)
+function doJump(){if(!me.on||me.seat||MODAL||me.jy>0||me.jv)return;me.jv=5.4;me.jc=(me.jc|0)+1;sendPresence(true)}
+addEventListener('keydown',e=>{if(e.code!=='Space'||MODAL||!me.on||!$('join').classList.contains('hide'))return;const t=e.target.tagName;if(t==='INPUT'||t==='TEXTAREA'||t==='SELECT')return;
+  e.preventDefault();if(t==='BUTTON')e.target.blur();if(!e.repeat)doJump()});
 addEventListener('keyup',e=>{delete keys[e.code];if(e.key==='Meta')clearKeys()});
 addEventListener('blur',clearKeys);
 document.addEventListener('visibilitychange',()=>{if(document.hidden)clearKeys()});
@@ -514,7 +528,7 @@ function walkable(x,z,f){
 function zoneName(){if(me.f===1)return 'Games floor';if(me.z>D/2)return 'Patio';return me.x<-5?'Quiet zone':me.x>4?'Lounge':'Group tables'}
 let lastSend=0;
 function sendPresence(force){if(!room||!me.on)return;const t=performance.now();if(!force&&t-lastSend<120)return;lastSend=t;
-  room.presence({name:me.name,x:+me.x.toFixed(2),z:+me.z.toFixed(2),c:me.color,s:me.seat?1:0,yw:+me.yaw.toFixed(2),lk:look,tk:me.tk||'',hp:me.help?1:0,em:me.em||null,cid:CHID,fl:me.f|0,gy:+me.gy.toFixed(2),cm:MODAL==='chs'?1:0}).catch(()=>{})}
+  room.presence({name:me.name,x:+me.x.toFixed(2),z:+me.z.toFixed(2),c:me.color,s:me.seat?1:0,yw:+me.yaw.toFixed(2),lk:look,tk:me.tk||'',hp:me.help?1:0,em:me.em||null,cid:CHID,fl:me.f|0,gy:+me.gy.toFixed(2),jc:me.jc|0,cm:MODAL==='chs'?1:0}).catch(()=>{})}
 
 function refreshPeers(list){
   const seen=new Set();
@@ -524,7 +538,7 @@ function refreshPeers(list){
     {const k=JSON.stringify(p.presence.lk||0);if(o.k!==k){o.k=k;if(o.body)o.g.remove(o.body);o.body=avatar(p.presence.lk,true);o.g.add(o.body);if(o.pet)o.g.remove(o.pet);o.pet=mkPet(((p.presence.lk||{}).pt)|0);if(o.pet){o.g.add(o.pet);o.pet.userData.w={x:o.g.position.x,z:o.g.position.z,ry:0}}}}
     {const nm=String(p.presence.name).slice(0,14),tt=String(p.presence.tk||'').slice(0,40),kk=nm+'|'+tt;if(o.tk!==kk){o.tk=kk;drawTag(o.tg,nm,tt)}o.nm=nm;o.tt=tt;
       const h=p.presence.hp?1:0;if(o.hp===0&&h)addMsg('café',nm+' needs help! Open Who’s here to join them.',false);o.hp=h;
-      const e=p.presence.em;if(e&&e[1]!==o.es){if(o.es!==undefined&&o.body)playOn(o.body,e[0],o.g);o.es=e[1]}else if(!e&&o.es===undefined)o.es=0}o.tx=p.presence.x||0;o.tz=p.presence.z||0;o.s=p.presence.s;o.yw=p.presence.yw||0;o.cid=p.presence.cid||'';o.fl=p.presence.fl|0;o.tgy=typeof p.presence.gy==='number'?p.presence.gy:o.fl*F1;o.cm=p.presence.cm?1:0});
+      const e=p.presence.em;if(e&&e[1]!==o.es){if(o.es!==undefined&&o.body)playOn(o.body,e[0],o.g);o.es=e[1]}else if(!e&&o.es===undefined)o.es=0}o.tx=p.presence.x||0;o.tz=p.presence.z||0;o.s=p.presence.s;o.yw=p.presence.yw||0;o.cid=p.presence.cid||'';o.fl=p.presence.fl|0;if(typeof p.presence.jc==='number'){if(o.jc!==undefined&&p.presence.jc!==o.jc&&!o.s)o.jv=5.4;o.jc=p.presence.jc}o.tgy=typeof p.presence.gy==='number'?p.presence.gy:o.fl*F1;o.cm=p.presence.cm?1:0});
   for(const [k,o] of peerMesh)if(!seen.has(k)){scene.remove(o.g);disposeTree(o.g);peerMesh.delete(k)}
   $('who').textContent=(me.on?peerMesh.size+1:peerMesh.size)+' studying'}
 
@@ -603,7 +617,7 @@ window.__timerState=()=>({mode:T.mode,left:T.left,running:T.running});
   if(room){$('net').textContent='Friends who open this link appear here live.';
     room.onPeers(c=>{if(me.on)refreshPeers(c.peers)});
     room.on('timer',m=>{if(!m.isMe&&m.data)applyT(m.data)});
-    room.on('chat',m=>{if(!m.isMe&&me.on&&m.data&&m.data.text)addMsg(String(m.data.name||'Guest').slice(0,14),String(m.data.text).slice(0,200),false)});
+    room.on('chat',m=>{if(!m.isMe&&me.on&&m.data&&m.data.text)chatIn(String(m.data.name||'Guest').slice(0,14),String(m.data.text).slice(0,200))});
   }else $('net').textContent=base?'Enter the same 3-digit room code as your friends to study together (000 is the default café).':'Could not reach the matchmaking network, so you are studying solo for now.';})();
 
 // loop
@@ -618,8 +632,9 @@ function tick(){requestAnimationFrame(tick);const nw=performance.now(),fi=(typeo
          const ok=(x,z)=>(!wk||walkable(x,z,me.f))&&(st||!blocked(x,z,me.f))&&spOk(x,z);
          if(ok(nx,me.z))me.x=nx;if(ok(me.x,nz))me.z=nz;spSync()}}
       me.yaw=Math.atan2(dx,dz);me.mv=1;me.lm=performance.now();sendPresence()}
-    {const dgy=me.ty-me.gy;me.gy=Math.abs(dgy)<.003?me.ty:me.gy+dgy*Math.min(1,dt*18)}meMesh.position.set(me.x,me.gy+(me.seat?-.25:0),me.z);meMesh.rotation.y=me.yaw;meMesh.position.y+=(anim(meMesh,me.seat?2:me.mv?1:0,clock.elapsedTime)||0)+(me.seat&&me.seat.sofa?.29:0);if(mePet)petFollow(mePet,me.x,me.z,me.yaw,null,clock.elapsedTime,dt,me.gy);$('zone').textContent=zoneName()}
-  for(const o of peerMesh.values()){const mv=Math.hypot(o.tx-o.g.position.x,o.tz-o.g.position.z)>.03;o.g.position.x+=(o.tx-o.g.position.x)*.2;o.g.position.z+=(o.tz-o.g.position.z)*.2;const pgy=o.tgy;o.g.position.y+=((o.s?-.25:0)+pgy-o.g.position.y)*.2;o.g.visible=FMODE==='out'||(o.fl|0)===me.f||spIn(o.tx,o.tz);o.g.rotation.y=o.yw||0;if(o.body)o.body.position.y=(anim(o.body,o.s?2:mv?1:0,clock.elapsedTime)||0)+(o.s&&o.tx>6.5?.29:0);if(o.pet)petFollow(o.pet,o.g.position.x,o.g.position.z,o.g.rotation.y,o.g,clock.elapsedTime,dt,pgy)}
+    if(me.seat){me.jy=0;me.jv=0}else if(me.jv||me.jy){me.jv-=15*dt;me.jy+=me.jv*dt;if(me.jy<=0){me.jy=0;me.jv=0}}
+    {const dgy=me.ty-me.gy;me.gy=Math.abs(dgy)<.003?me.ty:me.gy+dgy*Math.min(1,dt*18)}meMesh.position.set(me.x,me.gy+(me.seat?-.25:0),me.z);meMesh.rotation.y=me.yaw;meMesh.position.y+=(anim(meMesh,me.seat?2:me.mv?1:0,clock.elapsedTime)||0)+(me.seat&&me.seat.sofa?.29:0)+me.jy;if(mePet)petFollow(mePet,me.x,me.z,me.yaw,null,clock.elapsedTime,dt,me.gy);$('zone').textContent=zoneName()}
+  for(const o of peerMesh.values()){const mv=Math.hypot(o.tx-o.g.position.x,o.tz-o.g.position.z)>.03;o.g.position.x+=(o.tx-o.g.position.x)*.2;o.g.position.z+=(o.tz-o.g.position.z)*.2;if(o.jv||o.jy){o.jv=(o.jv||0)-15*dt;o.jy=(o.jy||0)+o.jv*dt;if(o.jy<=0){o.jy=0;o.jv=0}}const pgy=o.tgy;o.g.position.y+=((o.s?-.25:0)+pgy-o.g.position.y)*.2;o.g.visible=FMODE==='out'||(o.fl|0)===me.f||spIn(o.tx,o.tz)||(typeof SET==='object'&&SET&&SET.hidep===false);o.g.rotation.y=o.yw||0;if(o.body)o.body.position.y=(anim(o.body,o.s?2:mv?1:0,clock.elapsedTime)||0)+(o.s&&o.tx>6.5?.29:0)+(o.jy||0);if(o.pet)petFollow(o.pet,o.g.position.x,o.g.position.z,o.g.rotation.y,o.g,clock.elapsedTime,dt,pgy)}
   updFloors();updFx();meTag.position.set(meMesh.position.x,meMesh.position.y+2.7,meMesh.position.z);const pv=!$('join').classList.contains('hide');
   if(pv){const sm=innerWidth<700;cam.setViewOffset(innerWidth,innerHeight,sm?0:-innerWidth*.2,sm?-innerHeight*.2:0,innerWidth,innerHeight);const a=camYaw+clock.elapsedTime*.35;cam.position.set(me.x+Math.sin(a)*3.4,1.6,me.z+Math.cos(a)*3.4);meMesh.position.y=anim(meMesh,0,clock.elapsedTime)||0;if(mePet)petFollow(mePet,me.x,me.z,me.yaw,null,clock.elapsedTime,dt);cam.lookAt(me.x,1.05,me.z);ren.render(scene,cam);return}
   if(cam.view&&cam.view.enabled)cam.clearViewOffset();
@@ -639,7 +654,7 @@ function dropRoom(){unsubs.forEach(u=>{try{u()}catch(e){}});unsubs=[];for(const 
 async function connect(c){dropRoom();$('clog').textContent='';if(!base){addMsg('café','Live rooms are unavailable here, so you are studying solo.',false);return false}
   try{room=await base.join(c.toLowerCase())}catch(e){room=null;addMsg('café','Could not open room '+c+'. You are studying solo for now.',false);return false}
   code=c;chReset();unoReset();poolReset();tttReset();
-  unsubs=[room.on('chess',m=>{if(!m.isMe&&m.data)chRecv(m.data)}),room.on('uno',m=>{if(!m.isMe&&m.data)unoRecv(m.data)}),room.on('pool',m=>{if(!m.isMe&&m.data)poolRecv(m.data)}),room.on('ttt',m=>{if(!m.isMe&&m.data)tttRecv(m.data)}),room.onPeers(ch=>{if(me.on)refreshPeers(ch.peers)}),room.on('timer',m=>{if(!m.isMe&&m.data)applyT(m.data)}),room.on('chat',m=>{if(!m.isMe&&me.on&&m.data&&m.data.text)addMsg(String(m.data.name||'Guest').slice(0,14),String(m.data.text).slice(0,200),false)})];
+  unsubs=[room.on('chess',m=>{if(!m.isMe&&m.data)chRecv(m.data)}),room.on('uno',m=>{if(!m.isMe&&m.data)unoRecv(m.data)}),room.on('pool',m=>{if(!m.isMe&&m.data)poolRecv(m.data)}),room.on('ttt',m=>{if(!m.isMe&&m.data)tttRecv(m.data)}),room.onPeers(ch=>{if(me.on)refreshPeers(ch.peers)}),room.on('timer',m=>{if(!m.isMe&&m.data)applyT(m.data)}),room.on('chat',m=>{if(!m.isMe&&me.on&&m.data&&m.data.text)chatIn(String(m.data.name||'Guest').slice(0,14),String(m.data.text).slice(0,200))})];
   return true}
 $('newroom').onclick=()=>{$('rc').value=newCode()};
 try{$('rc').value=cleanCode(location.hash.slice(1))}catch(e){}
@@ -742,7 +757,7 @@ function goTo(o){if(!me.on||!o)return;if(me.seat)stand();const tx=o.g.position.x
 $('whobtn').onclick=()=>{$('whop').classList.toggle('hide');renderWho()};$('whox').onclick=()=>$('whop').classList.add('hide');
 $('helpbtn').onclick=()=>{me.help=!me.help;$('helpbtn').classList.toggle('on',me.help);sendPresence(true)};
 // ---- settings + touch ----
-var SET={sens:1,q:'med',joy:'auto',vol:.5,fp:false,fps:60,v:2},joy={x:0,y:0};
+var SET={sens:1,q:'med',joy:'auto',vol:.5,fp:false,fps:60,hide:true,hidep:true,v:2},joy={x:0,y:0};
 try{const raw=localStorage.getItem('cafeSet');if(matchMedia('(pointer:coarse)').matches)SET.fps=30;if(raw){const o=JSON.parse(raw);if(!(o.v>=2)){o.q='med';if(!o.fps)o.fps=SET.fps;o.v=2}Object.assign(SET,o)}}catch(e){}
 function saveSet(){try{localStorage.setItem('cafeSet',JSON.stringify(SET))}catch(e){}}
 function applyLights(){const q=SET.q,hi=q==='high',lo=q==='low',pl=[];scene.traverse(o=>{if(o.isPointLight)pl.push(o)});
@@ -757,7 +772,9 @@ function applyQ(){const q=SET.q,hi=q==='high',lo=q==='low';
   ren.toneMapping=sh?THREE.ACESFilmicToneMapping:THREE.NoToneMapping;
   if(BUILT)applyLights();
   scene.traverse(o=>{if(o.material)[].concat(o.material).forEach(m=>m.needsUpdate=true)});ren.shadowMap.needsUpdate=true}
-function syncSet(){document.querySelectorAll('#set [data-fps]').forEach(b=>b.classList.toggle('on',+b.dataset.fps===(SET.fps|0)));document.querySelectorAll('#set [data-q]').forEach(b=>b.classList.toggle('on',b.dataset.q===SET.q));document.querySelectorAll('#set [data-j]').forEach(b=>b.classList.toggle('on',b.dataset.j===SET.joy));document.querySelectorAll('#set [data-fp]').forEach(b=>b.classList.toggle('on',(b.dataset.fp==='1')===!!SET.fp));$('fpbtn').classList.toggle('on',!!SET.fp);$('svol').value=SET.vol;$('sens').value=SET.sens;$('focusinfo').textContent='🍅 Focus time: '+Math.floor(fm())+' min'}
+function syncSet(){document.querySelectorAll('#set [data-hidep]').forEach(b=>b.classList.toggle('on',(b.dataset.hidep==='1')===(SET.hidep!==false)));document.querySelectorAll('#set [data-hide]').forEach(b=>b.classList.toggle('on',(b.dataset.hide==='1')===(SET.hide!==false)));document.querySelectorAll('#set [data-fps]').forEach(b=>b.classList.toggle('on',+b.dataset.fps===(SET.fps|0)));document.querySelectorAll('#set [data-q]').forEach(b=>b.classList.toggle('on',b.dataset.q===SET.q));document.querySelectorAll('#set [data-j]').forEach(b=>b.classList.toggle('on',b.dataset.j===SET.joy));document.querySelectorAll('#set [data-fp]').forEach(b=>b.classList.toggle('on',(b.dataset.fp==='1')===!!SET.fp));$('fpbtn').classList.toggle('on',!!SET.fp);$('svol').value=SET.vol;$('sens').value=SET.sens;$('focusinfo').textContent='🍅 Focus time: '+Math.floor(fm())+' min'}
+document.querySelectorAll('#set [data-hidep]').forEach(b=>b.onclick=()=>{SET.hidep=b.dataset.hidep==='1';saveSet();syncSet()});
+document.querySelectorAll('#set [data-hide]').forEach(b=>b.onclick=()=>{SET.hide=b.dataset.hide==='1';saveSet();syncSet();applyHide()});
 document.querySelectorAll('#set [data-fps]').forEach(b=>b.onclick=()=>{SET.fps=+b.dataset.fps;saveSet();syncSet()});
 document.querySelectorAll('#set [data-q]').forEach(b=>b.onclick=()=>{SET.q=b.dataset.q;saveSet();applyQ();syncSet()});
 function setFP(v){SET.fp=!!v;if(SET.fp)fpPitch=0;saveSet();syncSet()}
@@ -792,7 +809,7 @@ $('hint').onclick=toggleSeat;
 setInterval(()=>{const h=$('hint');if(!me.on){h.classList.add('hide');return}
   const s=me.seat?1:freeSeat();h.textContent=me.seat?'Seated · press E to stand':'Press E to sit here';h.classList.toggle('hide',!s)},200);
 // ---- chat ----
-function addMsg(n,t,mine){const L=$('clog'),d=document.createElement('div'),b=document.createElement('b');b.textContent=n+': ';d.append(b,document.createTextNode(t));if(mine)d.style.color='var(--acc)';L.append(d);while(L.children.length>60)L.firstChild.remove();L.scrollTop=L.scrollHeight}
+function addMsg(n,t,mine){const L=$('clog'),d=document.createElement('div'),b=document.createElement('b');b.textContent=n+': ';d.append(b,document.createTextNode(t));if(mine)d.style.color='var(--acc)';if(n&&n!=='café'&&!mine)d.className='pm';L.append(d);while(L.children.length>60)L.firstChild.remove();L.scrollTop=L.scrollHeight}
 function sendChat(){const t=$('cin').value.trim().slice(0,200);if(!t||!me.on)return;$('cin').value='';addMsg(me.name,t,true);if(room)room.emit('chat',{name:me.name,text:t}).catch(()=>{})}
 $('csend').onclick=sendChat;$('cin').addEventListener('keydown',e=>{if(e.key==='Enter')sendChat()});
 // ---- ambient sound (generated, no files) ----
@@ -830,6 +847,12 @@ function micUI(){const b=$('mic'),f=$('micfab');let st=0;if(VC.mic)st=VC.mic.get
   b.textContent=st===0?'🎤 Mic: Off':st===1?'🎤 Mic: On':'🔇 Mic: Muted';
   f.textContent=st===2?'🔇':'🎤';f.classList.toggle('live',st===1);f.classList.toggle('muted',st===2);
   const lb=st===0?'Voice chat: off. Tap to turn on your microphone':st===1?'Microphone on. Tap to mute':'Microphone muted. Tap to unmute';f.title=lb;f.setAttribute('aria-label',lb)}
+function chatIn(n,t){if(MUTED){mutedN++;muteUI();return}addMsg(n,t,false)}
+function muteUI(){const b=$('mutebtn'),f=$('mutefab');b.textContent=MUTED?'🔇 Chat & voice: Muted'+(mutedN?' ('+mutedN+')':''):'🔊 Chat & voice: On';
+  f.textContent=MUTED?'🔇':'🔊';f.classList.toggle('on',MUTED);const lb=MUTED?'Chat and voice muted'+(mutedN?' — '+mutedN+' messages hidden':'')+'. Tap to unmute':'Mute chat and voice from other players';f.title=lb;b.title=lb;f.setAttribute('aria-label',lb);$('clog').classList.toggle('mu',MUTED)}
+function toggleMute(){MUTED=!MUTED;if(!MUTED)mutedN=0;try{localStorage.setItem('cafeMute',MUTED?'1':'0')}catch(e){}muteUI();
+  addMsg('café',MUTED?'🔇 Chat and voice from other players are muted.':'🔊 Chat and voice are back on.',false)}
+$('mutebtn').onclick=toggleMute;$('mutefab').onclick=toggleMute;muteUI();
 async function toggleMic(){
   vctx(); // must be created/resumed inside the tap for iOS and Android Chrome
   if(!VC.mic){
@@ -842,10 +865,11 @@ async function toggleMic(){
   micUI()}
 window.stopVoice=()=>{if(VC.mic){VC.mic.getTracks().forEach(t=>t.stop());VC.mic=null}try{if(navigator.audioSession)navigator.audioSession.type='auto'}catch(e){}window.__voiceStream=null;for(const id of [...VC.nodes.keys()])vDrop(id);micUI();$('vst').textContent=''};
 $('mic').onclick=toggleMic;$('micfab').onclick=toggleMic;micUI();
-setInterval(()=>{const touch=SET.joy==='on'||(SET.joy==='auto'&&matchMedia('(pointer:coarse)').matches);$('micfab').classList.toggle('hide',!(touch&&me.on&&$('join').classList.contains('hide')))},400);
-addEventListener('keydown',e=>{if(e.target.tagName==='INPUT'||!me.on||!$('join').classList.contains('hide'))return;if(e.key.toLowerCase()==='m')toggleMic()});
+setInterval(()=>{const touch=SET.joy==='on'||(SET.joy==='auto'&&matchMedia('(pointer:coarse)').matches);const sh=!(touch&&me.on&&$('join').classList.contains('hide'));$('micfab').classList.toggle('hide',sh);$('mutefab').classList.toggle('hide',sh);$('jumpfab').classList.toggle('hide',sh)},400);
+$('jumpfab').addEventListener('pointerdown',e=>{e.preventDefault();doJump()});
+addEventListener('keydown',e=>{if(e.target.tagName==='INPUT'||!me.on||!$('join').classList.contains('hide'))return;if(e.key.toLowerCase()==='m')toggleMic();else if(e.key.toLowerCase()==='k'&&!e.repeat)toggleMute()});
 setInterval(()=>{
-  if(!VC.nodes.size){$('vst').textContent=VC.mic?'':'';return}
+  if(!VC.nodes.size){return}
   const c=VC.ctx;if(!c)return;const sy=Math.sin(camYaw),cy=Math.cos(camYaw),talking=[];
   for(const [id,n] of VC.nodes){
     const o=peerMesh.get(id);let g=0,pn=0;
@@ -854,11 +878,12 @@ setInterval(()=>{
       if((o.g.position.z>D/2)!==(me.z>D/2))g*=.4; // other side of the shop front
       if((o.fl|0)!==(me.f|0))g*=.35; // other floor
       if(d>.3)pn=Math.max(-1,Math.min(1,(dx*cy-dz*sy)/d))*.8}
+    if(MUTED)g=0;
     n.gain.gain.setTargetAtTime(g,c.currentTime,.08);
     if(n.pan.pan)n.pan.pan.setTargetAtTime(pn,c.currentTime,.08);
     n.an.getByteTimeDomainData(n.buf);let m=0;for(let i=0;i<n.buf.length;i++){const v=(n.buf[i]-128)/128;m+=v*v}
     if(g>.03&&Math.sqrt(m/n.buf.length)>.02&&o)talking.push(o.nm||'Someone')}
-  $('vst').textContent=talking.length?'🎙 '+talking.join(', '):'';$('micfab').classList.toggle('talk',talking.length>0)},100);
+  $('micfab').classList.toggle('talk',talking.length>0)},100);
 
 // ---- coins, arcade (Café Pong) & coffee machine ----
 var COINS=0;try{COINS=Math.max(0,parseInt(localStorage.getItem('cafeCoins'))||0)}catch(e){}
@@ -1798,7 +1823,8 @@ function spRing(gc,h){const dk=0x3b2314,M2=36,a0=gc+SP.g,span=2*Math.PI-2*SP.g,r
   [[0,-b,2*a+.3,.34,.34],[0,b,2*a+.3,.34,.34]].forEach(([x,z,w,hh,d])=>{const m=new THREE.Mesh(new THREE.BoxGeometry(w,hh,d),M(dk,{roughness:.7}));m.position.set(x,y0+.05,z);roofG.add(m)});
   [-a,a].forEach(x=>{const m=new THREE.Mesh(new THREE.BoxGeometry(.34,.34,2*b),M(dk,{roughness:.7}));m.position.set(x,y0+.05,0);roofG.add(m)});
 }
-function updFloors(){if(!roofG)return;const ins=me.on&&$('join').classList.contains('hide')&&me.x>-W/2&&me.x<W/2&&me.z>-D/2&&me.z<D/2,m=ins?(me.f===1?'f1':'f0'):'out';if(m===FMODE)return;FMODE=m;upper.visible=m!=='f0';roofG.visible=m==='out';const hide=m==='f1';GROUNDOBJ.forEach(o=>{if(hide){if(o.userData._wv===undefined)o.userData._wv=o.visible;o.visible=false}else if(o.userData._wv!==undefined){o.visible=o.userData._wv;delete o.userData._wv}})}
+function updFloors(){if(!roofG)return;const ins=me.on&&$('join').classList.contains('hide')&&me.x>-W/2&&me.x<W/2&&me.z>-D/2&&me.z<D/2,m=ins?(me.f===1?'f1':'f0'):'out';if(m===FMODE)return;FMODE=m;upper.visible=m!=='f0';roofG.visible=m==='out';applyHide()}
+function applyHide(){const hide=FMODE==='f1'&&!(typeof SET==='object'&&SET&&SET.hide===false);GROUNDOBJ.forEach(o=>{if(hide){if(o.userData._wv===undefined)o.userData._wv=o.visible;o.visible=false}else if(o.userData._wv!==undefined){o.visible=o.userData._wv;delete o.userData._wv}})}
 
 // ---- performance pass (once, after the whole scene exists) ----
 {scene.traverse(o=>{if(o.isMesh&&o.castShadow&&o.geometry){if(!o.geometry.boundingSphere)o.geometry.computeBoundingSphere();if(o.geometry.boundingSphere.radius*Math.max(o.scale.x,o.scale.y,o.scale.z)<.2)o.castShadow=false}}); // tiny objects don't need shadows
