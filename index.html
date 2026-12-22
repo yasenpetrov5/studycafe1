@@ -19,7 +19,6 @@ button:disabled{opacity:.45;cursor:not-allowed}
 #leave{background:rgba(217,96,76,.25);border-color:var(--danger)}
 #leave:hover{background:rgba(217,96,76,.55)}
 .small{font-size:13px;opacity:.85}
-.help{position:fixed;left:12px;bottom:calc(12px + env(safe-area-inset-bottom,0px))}
 .ov{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:rgba(20,12,6,.78);z-index:5;text-align:center;padding:20px}
 .ov .card{max-width:340px}
 .ov{overflow:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
@@ -31,14 +30,13 @@ input{font:inherit;padding:8px 10px;border-radius:8px;border:1px solid var(--acc
 .crow{display:flex;gap:6px}.crow input{width:auto;flex:1;margin:0;min-width:0}
 input[type=range]{width:80px;margin:0;padding:0;accent-color:var(--acc)}
 #hint{position:fixed;right:12px;bottom:calc(12px + env(safe-area-inset-bottom,0px));cursor:pointer}
-@media (max-width:600px){.help{display:none}}
 #join{justify-content:flex-start;background:linear-gradient(90deg,rgba(20,12,6,.9) 0,rgba(20,12,6,.55) 42%,rgba(20,12,6,0) 100%)}
 #join .card{max-width:390px;max-height:92vh;overflow:auto;text-align:left}
 @media (max-width:700px){#join{align-items:flex-start;background:linear-gradient(180deg,rgba(20,12,6,.92) 0,rgba(20,12,6,.6) 55%,rgba(20,12,6,0) 100%)}#join .card{max-height:58vh}}
 .crow2{display:flex;align-items:center;gap:5px;flex-wrap:wrap;margin:6px 0}.crow2 span{width:80px;font-size:12px;opacity:.8}
 .sw{width:22px;height:22px;padding:0;border-radius:50%}.op{padding:3px 8px;font-size:12px}
 .on{outline:2px solid var(--fg);outline-offset:2px}.op.on{background:var(--acc);color:#2a1d14}
-body.uihid .hud,body.uihid #chat,body.uihid #hint,body.uihid .help,body.uihid #act{display:none!important}
+body.uihid .hud,body.uihid #chat,body.uihid #hint,body.uihid #act{display:none!important}
 body.uihid #emotes,body.uihid #whop,body.uihid #set{display:none!important}
 canvas{touch-action:none}
 #emotes{position:fixed;right:12px;bottom:calc(52px + env(safe-area-inset-bottom,0px));display:flex;gap:4px;padding:4px 6px;z-index:3}
@@ -105,20 +103,8 @@ textarea{font:inherit;width:100%;box-sizing:border-box;padding:8px 10px;border-r
 #mutefab.on{background:#a33a2e;color:#fff}
 #jumpfab{position:fixed;right:92px;bottom:calc(118px + env(safe-area-inset-bottom,0px));width:56px;height:56px;border-radius:50%;font-size:24px;z-index:3;touch-action:manipulation;padding:0;-webkit-tap-highlight-color:transparent}
 #vst{display:none}
-#sponow{display:flex;gap:10px;align-items:center}
-#spoart{width:64px;height:64px;border-radius:8px;object-fit:cover;background:#222;flex:none}
-#spoprog{height:7px;background:rgba(255,255,255,.2);border-radius:4px;cursor:pointer;margin:8px 0 2px}
-#spobar{height:100%;width:0;background:#1db954;border-radius:4px}
-.spr{display:flex;gap:8px;align-items:center;margin-top:6px}
-#spo select{background:rgba(255,255,255,.08);color:inherit;border:1px solid var(--acc);border-radius:8px;padding:6px;font-size:14px;max-width:100%}
-#spo option{color:#000}
-#spo input[type=text],#spo input:not([type]){box-sizing:border-box}
-.spri{display:flex;gap:8px;align-items:center;padding:5px 4px;border-top:1px solid rgba(232,163,92,.2);cursor:pointer;font-size:14px}
-.spri:hover{background:rgba(232,163,92,.15)}
-#spmini{position:fixed;top:8px;left:50%;transform:translateX(-50%);z-index:3;display:flex;gap:6px;align-items:center;padding:4px 10px;border-radius:22px;background:rgba(20,12,8,.8);border:1px solid var(--acc);max-width:min(380px,48vw)}
-#spmini .op{padding:2px 8px}
-#spmtxt{font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
-@media(max-width:760px){#spmini{display:none!important}}
+#set{max-height:calc(100vh - 24px);overflow-y:auto}
+#set .kbk{min-width:96px}
 </style></head><body>
 <div class="hud" id="hud">
   <div class="card"><div id="time">25:00</div><div class="small" id="mode">Focus session</div><input id="task" maxlength="28" placeholder="Task: e.g. Calculus ch. 4" style="width:100%;box-sizing:border-box;margin:6px 0 0;padding:5px 8px;font-size:13px">
@@ -126,9 +112,8 @@ textarea{font:inherit;width:100%;box-sizing:border-box;padding:8px 10px;border-r
     <div class="small" id="tcfg" style="margin-top:6px;display:flex;gap:6px;align-items:center;flex-wrap:wrap">Focus <input id="fmin" type="number" inputmode="numeric" min="1" max="180" value="25" aria-label="Focus minutes" style="width:48px;margin:0;padding:3px 4px;font-size:13px;text-align:center"> Break <input id="bmin" type="number" inputmode="numeric" min="1" max="60" value="5" aria-label="Break minutes" style="width:44px;margin:0;padding:3px 4px;font-size:13px;text-align:center"> min <button id="tsnd" title="Test the alarm sound" aria-label="Test the alarm sound" style="padding:3px 8px">🔔</button></div><div class="small" style="margin-top:6px">🪙 <b id="coins">0</b> coins</div></div>
   <div class="card" style="text-align:right"><div class="small" id="zone">Group tables</div><div class="small" id="who">1 studying</div><div class="small" id="vst"></div><div class="small">Room <b id="rcode">—</b> <button id="rcopy" style="padding:2px 8px;font-size:12px">Copy invite</button></div>
     <div style="margin-top:6px;display:flex;gap:6px;justify-content:flex-end;flex-wrap:wrap"><button id="whobtn">👥 Who’s here</button><button id="helpbtn">🙋 Need help</button><button id="tdbtn">📋 Tasks</button><button id="setbtn">⚙ Settings</button></div>
-    <div style="margin-top:6px;display:flex;gap:6px;justify-content:flex-end;flex-wrap:wrap;align-items:center"><button id="spobtn" title="Control Spotify from the café">🎧 Spotify</button><button id="mutebtn" title="Mute text chat and voice chat from other players (shortcut: K)">🔊 Chat &amp; voice: On</button><button id="snd">🔊 Ambience: Off</button><button id="mus" title="Chill lo-fi music (N)">🎵 Music: Off</button><button id="mic" title="Proximity voice chat (M to mute/unmute)">🎤 Mic: Off</button><input type="range" id="vol" class="hide" min="0" max="1" step=".05" value=".5" title="Volume"><button id="edit">Customize</button><button id="leave">Leave café</button></div></div>
+    <div style="margin-top:6px;display:flex;gap:6px;justify-content:flex-end;flex-wrap:wrap;align-items:center"><button id="mutebtn" title="Mute text chat and voice chat from other players (shortcut: K)">🔊 Chat &amp; voice: On</button><button id="snd">🔊 Ambience: Off</button><button id="mus" title="Chill lo-fi music (N)">🎵 Music: Off</button><button id="mic" title="Proximity voice chat (M to mute/unmute)">🎤 Mic: Off</button><input type="range" id="vol" class="hide" min="0" max="1" step=".05" value=".5" title="Volume"><button id="edit">Customize</button><button id="leave">Leave café</button></div></div>
 </div>
-<div class="card small help">WASD / arrows to walk · Shift to sprint · E to sit or stand · F use games upstairs (arcade, chess, Uno, Snake, Pool, Tic-tac-toe) / coffee / desk pad / fireplace · T tasks · M mic (🎤 button on phones) · N music · V first-person · drag to look around</div>
 <button id="jumpfab" class="hide" aria-label="Jump" title="Jump">⬆</button>
 <button id="mutefab" class="hide" aria-label="Mute chat and voice" title="Mute chat and voice from other players">🔊</button>
 <button id="micfab" class="hide" aria-label="Voice chat: off" title="Voice chat">🎤</button>
@@ -144,10 +129,15 @@ textarea{font:inherit;width:100%;box-sizing:border-box;padding:8px 10px;border-r
 <div class="crow2"><span>Frame rate</span><button class="op" data-fps="30">30</button><button class="op" data-fps="60">60</button><button class="op" data-fps="0">Max</button></div>
 <div class="crow2"><span title="When you are upstairs, the furniture on the ground floor is not drawn (saves battery and heat)">Hide ground floor when upstairs</span><button class="op" data-hide="1">On</button><button class="op" data-hide="0">Off</button></div>
 <div class="crow2"><span title="Players on the other floor are not shown. Turn off to see everyone, even if they look like they are floating or under the floor">Hide players on other floors</span><button class="op" data-hidep="1">On</button><button class="op" data-hidep="0">Off</button></div>
-<div class="crow2"><span>First-person view (V)</span><button class="op" data-fp="0">Off</button><button class="op" data-fp="1">On</button></div>
+<div class="crow2"><span id="fplab">First-person view (V)</span><button class="op" data-fp="0">Off</button><button class="op" data-fp="1">On</button></div>
 <div class="crow2"><span>Touch controls</span><button class="op" data-j="auto">Auto</button><button class="op" data-j="on">On</button><button class="op" data-j="off">Off</button></div>
 <div class="crow2"><span>Time of day</span><button class="op" data-tod="auto">Auto</button><button class="op" data-tod="day">Day</button><button class="op" data-tod="dusk">Dusk</button><button class="op" data-tod="night">Night</button></div>
 <div class="crow2"><span>Weather</span><button class="op" data-wx="auto">Auto</button><button class="op" data-wx="off">Clear</button><button class="op" data-wx="rain">Rain</button><button class="op" data-wx="snow">Snow</button></div>
+<details id="kbsec" style="margin-top:8px"><summary style="cursor:pointer;font-size:13px">⌨ Controls — click a key to change it</summary>
+ <div id="kbl"></div>
+ <div class="small" id="kbmsg" style="color:var(--acc);min-height:1em"></div>
+ <div class="small" style="line-height:1.5;opacity:.85;margin-top:4px">Always the same: arrow keys also walk · drag with the mouse (or your finger) to look around · 1–5 emotes · Esc closes a window · Enter sends a chat message · Space / Enter shoot in Pool and start Pong or Snake (inside those windows).</div>
+ <button class="op" id="kbreset" style="margin-top:6px">Reset controls</button></details>
 <div class="crow2"><span>Holiday lights</span><button class="op" data-hl="auto">Auto</button><button class="op" data-hl="off">Off</button><button class="op" data-hl="on">On</button></div>
 <div class="crow2"><span>Fire sound</span><button class="op" data-fs="1">On</button><button class="op" data-fs="0">Off</button></div>
 <div class="small" id="focusinfo"></div></div>
@@ -210,39 +200,6 @@ textarea{font:inherit;width:100%;box-sizing:border-box;padding:8px 10px;border-r
   <div class="small" id="tttmsg" style="margin:6px 0"></div>
   <div id="tttpl"></div><div id="tttg"></div>
   <div id="tttbtn" style="display:flex;gap:6px;flex-wrap:wrap;justify-content:center"></div></div></div>
-<div id="spmini" class="hide"><button class="op" id="spmprev" aria-label="Previous">⏮</button><button class="op" id="spmplay" aria-label="Play or pause">▶</button><button class="op" id="spmnext" aria-label="Next">⏭</button><span id="spmtxt"></span></div>
-<div class="ov hide" id="spo"><div class="card" style="max-width:480px;width:min(480px,96vw);max-height:96vh;overflow:auto;text-align:left;box-sizing:border-box">
-  <div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><b style="font-size:20px">🎧 Spotify</b><button class="op" id="spox">✕</button></div>
-  <div class="small" id="spoerr" style="color:#ff8a76;margin:6px 0;min-height:1em"></div>
-  <div id="sposet">
-    <div class="small" style="line-height:1.5">Control your Spotify from the café. This needs <b>Spotify Premium</b>. One-time setup:
-      <ol style="margin:6px 0 6px 18px;padding:0">
-        <li>Open <a href="https://developer.spotify.com/dashboard" target="_blank" rel="noopener" style="color:var(--acc)">developer.spotify.com/dashboard</a> and create an app.</li>
-        <li>Add this as a <b>Redirect URI</b>, exactly as shown:<div class="spr"><input id="spored" readonly style="flex:1;width:auto;margin:0;font-size:12px"><button class="op" id="spocopy">Copy</button></div><div class="small" id="sponote" style="color:#ff8a76;margin-top:4px"></div></li>
-        <li>Tick <b>Web API</b> and <b>Web Playback SDK</b>, save, then paste the app’s <b>Client ID</b> here:</li>
-      </ol></div>
-    <input id="spocid" placeholder="Client ID" style="width:100%;box-sizing:border-box;margin:4px 0" autocomplete="off" spellcheck="false">
-    <button class="op" id="spologin">Connect Spotify</button>
-    <div class="small" style="margin-top:8px">The Client ID is not a secret. Your Spotify login stays in this browser.</div>
-  </div>
-  <div id="spomain" class="hide">
-    <div id="sponow"><img id="spoart" alt="" width="64" height="64"><div style="min-width:0;flex:1"><div id="spotitle" style="font-weight:bold;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">Nothing playing</div><div id="spoartist" class="small" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis"></div><div id="spodev" class="small"></div></div></div>
-    <div id="spoprog"><div id="spobar"></div></div>
-    <div class="small" style="display:flex;justify-content:space-between"><span id="spotl">0:00</span><span id="spotr">0:00</span></div>
-    <div class="spr" style="justify-content:center;flex-wrap:wrap"><button class="op" id="sposhuf" title="Shuffle">🔀</button><button class="op" id="spoprev" title="Previous">⏮</button><button class="op" id="spoplay" title="Play / pause" style="min-width:56px">▶</button><button class="op" id="sponext" title="Next">⏭</button><button class="op" id="sporep" title="Repeat">🔁</button></div>
-    <div class="spr"><span>🔈</span><input id="spovol" type="range" min="0" max="100" value="50" style="flex:1;width:auto;margin:0"><span id="spovolv" class="small" style="width:38px;text-align:right">50%</span></div>
-    <div class="small" style="margin-top:10px">Play on</div>
-    <div class="spr"><select id="spodevs" style="flex:1;min-width:0"></select><button class="op" id="spodrf" title="Refresh devices">🔄</button></div>
-    <div class="spr"><button class="op" id="spobrowser" title="Turn this browser into a Spotify speaker">🔊 Use this browser as a speaker</button></div>
-    <div class="small" style="margin-top:10px">Your playlists</div><select id="spopls" style="width:100%"></select>
-    <div class="small" style="margin-top:10px">Paste a Spotify link</div>
-    <div class="spr"><input id="spolink" placeholder="https://open.spotify.com/…" style="flex:1;width:auto;margin:0" autocomplete="off"><button class="op" id="spolinkgo">Play</button></div>
-    <div class="small" style="margin-top:10px">Search</div>
-    <div class="spr"><input id="spoq" placeholder="Song or playlist…" style="flex:1;width:auto;margin:0" autocomplete="off"><button class="op" id="spoqgo">Search</button></div>
-    <div id="spores"></div>
-    <div style="margin-top:12px;text-align:right"><button class="op" id="spoout">Disconnect</button></div>
-  </div>
-</div></div>
 <div class="ov hide" id="cof"><div class="card" style="max-width:380px;width:min(380px,94vw);text-align:left">
   <div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><b style="font-size:20px">☕ Coffee machine</b><button class="op" id="cofx">✕</button></div>
   <p class="small">Your coins: 🪙 <b class="coinv">0</b></p><div id="cofl"></div><p class="small" id="cofmsg" style="margin-bottom:0"></p></div></div>
@@ -547,10 +504,17 @@ const peerMesh=new Map();
 let room=null;
 const keys={};
 function clearKeys(){for(const k in keys)delete keys[k];if(typeof joy!=='undefined'){joy.x=joy.y=0;const kn=document.getElementById('knob');if(kn){kn.style.left=kn.style.top='34px'}}}
+// ---- keybinds (change them in Settings → Controls) ----
+const KB_DEF={fwd:{c:'KeyW',k:'w'},back:{c:'KeyS',k:'s'},left:{c:'KeyA',k:'a'},right:{c:'KeyD',k:'d'},sprint:{c:'ShiftLeft',k:''},jump:{c:'Space',k:' '},use:{c:'KeyF',k:'f'},sit:{c:'KeyE',k:'e'},mic:{c:'KeyM',k:'m'},mute:{c:'KeyK',k:'k'},music:{c:'KeyN',k:'n'},tasks:{c:'KeyT',k:'t'},fp:{c:'KeyV',k:'v'},hideui:{c:'KeyH',k:'h'}};
+const KB_LABEL={fwd:'Walk forward',back:'Walk back',left:'Walk left',right:'Walk right',sprint:'Sprint',jump:'Jump',use:'Use / interact',sit:'Sit or stand',mic:'Microphone on/off',mute:'Mute chat & voice',music:'Music on/off',tasks:'Task list',fp:'First-person view',hideui:'Hide / show panels'};
+var KB=JSON.parse(JSON.stringify(KB_DEF)),KBCAP=null,KBT=0;
+function kbHit(e,a){const b=KB[a];return !!b&&(e.code===b.c||(b.k!==''&&!!e.key&&e.key.length===1&&e.key.toLowerCase()===b.k))}
+function kbDown(a){const b=KB[a];return !!(b&&(keys[b.c]||(b.c.slice(0,5)==='Shift'&&(keys.ShiftLeft||keys.ShiftRight))))}
+addEventListener('keydown',e=>{if(KBCAP)kbCapKey(e)},true);
 addEventListener('keydown',e=>{if(e.target.tagName==='INPUT')return;keys[e.code]=1;if(e.metaKey)clearKeys()});
 // Space = jump (not while a window is open, while typing, or while sitting)
 function doJump(){if(!me.on||me.seat||MODAL||me.jy>0||me.jv)return;me.jv=5.4;me.jc=(me.jc|0)+1;sendPresence(true)}
-addEventListener('keydown',e=>{if(e.code!=='Space'||MODAL||!me.on||!$('join').classList.contains('hide'))return;const t=e.target.tagName;if(t==='INPUT'||t==='TEXTAREA'||t==='SELECT')return;
+addEventListener('keydown',e=>{if(!kbHit(e,'jump')||MODAL||!me.on||!$('join').classList.contains('hide'))return;const t=e.target.tagName;if(t==='INPUT'||t==='TEXTAREA'||t==='SELECT')return;
   e.preventDefault();if(t==='BUTTON')e.target.blur();if(!e.repeat)doJump()});
 addEventListener('keyup',e=>{delete keys[e.code];if(e.key==='Meta')clearKeys()});
 addEventListener('blur',clearKeys);
@@ -671,8 +635,8 @@ window.__timerState=()=>({mode:T.mode,left:T.left,running:T.running});
 const clock=new THREE.Clock();
 function tick(){requestAnimationFrame(tick);const nw=performance.now(),fi=(typeof SET==='object'&&SET&&SET.fps)?1000/SET.fps:0;if(fi&&nw-lastFrame<fi-2)return;lastFrame=nw;const dt=Math.min(clock.getDelta(),.1);updArcadeScreen(clock.elapsedTime);
   if(me.on&&$('join').classList.contains('hide')&&!document.activeElement.matches('input')){
-    let f=(keys.KeyW||keys.ArrowUp?1:0)-(keys.KeyS||keys.ArrowDown?1:0),r=(keys.KeyD||keys.ArrowRight?1:0)-(keys.KeyA||keys.ArrowLeft?1:0);if(Math.hypot(joy.x,joy.y)>.25){f=-joy.y;r=joy.x}if(MODAL){f=0;r=0}
-    me.mv=0;if((f||r)&&me.seat)stand();if(f||r){const sp=(keys.ShiftLeft||keys.ShiftRight?7.2:4.2)*dt,sy=Math.sin(camYaw),cy=Math.cos(camYaw);
+    let f=(kbDown('fwd')||keys.ArrowUp?1:0)-(kbDown('back')||keys.ArrowDown?1:0),r=(kbDown('right')||keys.ArrowRight?1:0)-(kbDown('left')||keys.ArrowLeft?1:0);if(Math.hypot(joy.x,joy.y)>.25){f=-joy.y;r=joy.x}if(MODAL){f=0;r=0}
+    me.mv=0;if((f||r)&&me.seat)stand();if(f||r){const sp=(kbDown('sprint')?7.2:4.2)*dt,sy=Math.sin(camYaw),cy=Math.cos(camYaw);
       const dx=(-sy*f+cy*r),dz=(-cy*f-sy*r);const n=Math.hypot(dx,dz)||1;
       {const ns=Math.max(1,Math.ceil(sp/.18)),stp=sp/ns; // small sub-steps so a lag spike or sprint can never carry you through a wall
        for(let q=0;q<ns;q++){const nx=me.x+dx/n*stp,nz=me.z+dz/n*stp,st=blocked(me.x,me.z,me.f),wk=walkable(me.x,me.z,me.f);
@@ -680,8 +644,8 @@ function tick(){requestAnimationFrame(tick);const nw=performance.now(),fi=(typeo
          if(ok(nx,me.z))me.x=nx;if(ok(me.x,nz))me.z=nz;spSync()}}
       me.yaw=Math.atan2(dx,dz);me.mv=1;me.lm=performance.now();sendPresence()}
     if(me.seat){me.jy=0;me.jv=0}else if(me.jv||me.jy){me.jv-=15*dt;me.jy+=me.jv*dt;if(me.jy<=0){me.jy=0;me.jv=0}}
-    {const dgy=me.ty-me.gy;me.gy=Math.abs(dgy)<.003?me.ty:me.gy+dgy*Math.min(1,dt*18)}meMesh.position.set(me.x,me.gy+(me.seat?-.25:0),me.z);meMesh.rotation.y=me.yaw;meMesh.position.y+=(anim(meMesh,me.seat?2:me.mv?1:0,clock.elapsedTime)||0)+(me.seat&&me.seat.sofa?.29:0)+me.jy;if(mePet)petFollow(mePet,me.x,me.z,me.yaw,null,clock.elapsedTime,dt,me.gy);$('zone').textContent=zoneName()}
-  for(const o of peerMesh.values()){const mv=Math.hypot(o.tx-o.g.position.x,o.tz-o.g.position.z)>.03;o.g.position.x+=(o.tx-o.g.position.x)*.2;o.g.position.z+=(o.tz-o.g.position.z)*.2;if(o.jv||o.jy){o.jv=(o.jv||0)-15*dt;o.jy=(o.jy||0)+o.jv*dt;if(o.jy<=0){o.jy=0;o.jv=0}}const pgy=o.tgy;o.g.position.y+=((o.s?-.25:0)+pgy-o.g.position.y)*.2;o.g.visible=FMODE==='out'||(o.fl|0)===me.f||spIn(o.tx,o.tz)||(typeof SET==='object'&&SET&&SET.hidep===false);o.g.rotation.y=o.yw||0;if(o.body)o.body.position.y=(anim(o.body,o.s?2:mv?1:0,clock.elapsedTime)||0)+(o.s&&o.tx>6.5?.29:0)+(o.jy||0);if(o.pet)petFollow(o.pet,o.g.position.x,o.g.position.z,o.g.rotation.y,o.g,clock.elapsedTime,dt,pgy)}
+    {const dgy=me.ty-me.gy;me.gy=Math.abs(dgy)<.003?me.ty:me.gy+dgy*Math.min(1,dt*18)}meMesh.position.set(me.x,me.gy+(me.seat?-.25:0),me.z);meMesh.rotation.y=me.yaw;meMesh.position.y+=(anim(meMesh,me.seat?2:me.mv?1:0,clock.elapsedTime)||0)+(me.seat&&me.seat.sofa?.29:0)+me.jy;if(mePet)petFollow(mePet,me.x,me.z,me.yaw,null,clock.elapsedTime,dt,me.gy,me.f);$('zone').textContent=zoneName()}
+  for(const o of peerMesh.values()){const mv=Math.hypot(o.tx-o.g.position.x,o.tz-o.g.position.z)>.03;o.g.position.x+=(o.tx-o.g.position.x)*.2;o.g.position.z+=(o.tz-o.g.position.z)*.2;if(o.jv||o.jy){o.jv=(o.jv||0)-15*dt;o.jy=(o.jy||0)+o.jv*dt;if(o.jy<=0){o.jy=0;o.jv=0}}const pgy=o.tgy;o.g.position.y+=((o.s?-.25:0)+pgy-o.g.position.y)*.2;o.g.visible=FMODE==='out'||(o.fl|0)===me.f||spIn(o.tx,o.tz)||(typeof SET==='object'&&SET&&SET.hidep===false);o.g.rotation.y=o.yw||0;if(o.body)o.body.position.y=(anim(o.body,o.s?2:mv?1:0,clock.elapsedTime)||0)+(o.s&&o.tx>6.5?.29:0)+(o.jy||0);if(o.pet)petFollow(o.pet,o.g.position.x,o.g.position.z,o.g.rotation.y,o.g,clock.elapsedTime,dt,pgy,o.fl|0)}
   updFloors();updFx();meTag.position.set(meMesh.position.x,meMesh.position.y+2.7,meMesh.position.z);const pv=!$('join').classList.contains('hide');
   if(pv){const sm=innerWidth<700;cam.setViewOffset(innerWidth,innerHeight,sm?0:-innerWidth*.2,sm?-innerHeight*.2:0,innerWidth,innerHeight);const a=camYaw+clock.elapsedTime*.35;cam.position.set(me.x+Math.sin(a)*3.4,1.6,me.z+Math.cos(a)*3.4);meMesh.position.y=anim(meMesh,0,clock.elapsedTime)||0;if(mePet)petFollow(mePet,me.x,me.z,me.yaw,null,clock.elapsedTime,dt);cam.lookAt(me.x,1.05,me.z);ren.render(scene,cam);return}
   if(cam.view&&cam.view.enabled)cam.clearViewOffset();
@@ -696,8 +660,6 @@ function tick(){requestAnimationFrame(tick);const nw=performance.now(),fi=(typeo
 var base=null,code='',unsubs=[];
 function newCode(){return String(Math.floor(Math.random()*1000)).padStart(3,'0')}
 function cleanCode(s){const d=String(s||'').replace(/\D/g,'').slice(0,3);return d?d.padStart(3,'0'):''}
-// returning from Spotify's login page: grab ?code=…&state=…, tidy the address bar and restore the room code (before the room box reads it)
-const SPO_RET=(()=>{try{const q=new URLSearchParams(location.search),r={code:q.get('code'),state:q.get('state'),err:q.get('error')};if(!r.code&&!r.err)return null;let h=location.hash;if(!h){try{h=localStorage.getItem('cafeSpotifyHash')||''}catch(e){}}try{localStorage.removeItem('cafeSpotifyHash')}catch(e){}history.replaceState(null,'',location.pathname+h);return r}catch(e){return null}})();
 function setHash(c){try{location.hash=c}catch(e){}}
 function dropRoom(){unsubs.forEach(u=>{try{u()}catch(e){}});unsubs=[];for(const o of peerMesh.values()){scene.remove(o.g);disposeTree(o.g)}peerMesh.clear();if(room){try{room.leave().catch(()=>{})}catch(e){}}room=null;code=''}
 async function connect(c){dropRoom();$('clog').textContent='';if(!base){addMsg('café','Live rooms are unavailable here, so you are studying solo.',false);return false}
@@ -775,9 +737,26 @@ function mkPet(k){k=k|0;if(k<1||k>5)return null;const g=new THREE.Group(),c=[0,0
   if(k===3)P(new THREE.ConeGeometry(.04,.1,6),M(0xe8a35c),0,.33,.4).rotation.x=Math.PI/2;if(k===5)P(S,M(0xf4f0e8),0,.3,.33,.06,.05,.05);
   P(S,m,0,.24,-.28,.07,.07,.07);[-.08,.08].forEach(x=>[-.12,.12].forEach(z=>P(new THREE.CylinderGeometry(.03,.03,.1,6),m,x,.05,z)));
   scene.add(g);return g}
-function petFollow(pet,ox,oz,yaw,par,t,dt,gy){gy=gy||0;const w=pet.userData.w||(pet.userData.w={x:ox-.8,z:oz-.8,ry:yaw});const tx=ox-Math.sin(yaw)*.9+Math.cos(yaw)*.55,tz=oz-Math.cos(yaw)*.9-Math.sin(yaw)*.55,dx=tx-w.x,dz=tz-w.z,d=Math.hypot(dx,dz);let by=0;
-  if(d>6){w.x=tx;w.z=tz}else if(d>.15){const sp=Math.min(d*3.5,4.6)*dt;w.x+=dx/d*sp;w.z+=dz/d*sp;w.ry=Math.atan2(dx,dz);by=Math.abs(Math.sin(t*13))*.07}
-  if(par){const a=w.x-par.position.x,b=w.z-par.position.z,c=Math.cos(par.rotation.y),s=Math.sin(par.rotation.y);pet.position.set(a*c-b*s,by+gy-par.position.y,a*s+b*c);pet.rotation.y=w.ry-par.rotation.y}else{pet.position.set(w.x,by+gy,w.z);pet.rotation.y=w.ry}}
+// pets: they know about walls, furniture and the staircase, stay on your floor, and never stay wedged
+function petBlocked(x,z,f){f=f|0;if(Math.hypot(x-SP.x,z-SP.z)<SP.R+.3)return true;
+  for(const o of obs){if((o.f|0)!==f)continue;if(o.r){if(Math.hypot(x-o.x,z-o.z)<o.r+.12)return true}else{const dx=Math.max(Math.abs(x-o.x)-o.hw,0),dz=Math.max(Math.abs(z-o.z)-o.hd,0);if(dx*dx+dz*dz<.0144)return true}}
+  return !walkable(x,z,f)}
+const PET_SPOTS=[[.9,.55],[.9,-.55],[0,.9],[0,-.9],[1.6,0],[-.9,.4],[.4,.3],[0,0]]; // (behind, right) offsets from the owner, in order of preference
+function petSpot(ox,oz,yaw,f){const sn=Math.sin(yaw),cs=Math.cos(yaw);for(const sp of PET_SPOTS){const x=ox-sn*sp[0]+cs*sp[1],z=oz-cs*sp[0]-sn*sp[1];if(!petBlocked(x,z,f))return{x,z}}return{x:ox,z:oz}}
+function petFollow(pet,ox,oz,yaw,par,t,dt,gy,fl){const of=fl|0;
+  const w=pet.userData.w||(pet.userData.w=Object.assign({ry:yaw,f:of,mt:0,st:0,bt:0},petSpot(ox,oz,yaw,of)));
+  const inSp=spIn(ox,oz);let tg;
+  if(inSp){const gc=w.f?SP.aT:SP.aB;tg={x:SP.x+Math.cos(gc)*(SP.R+1.1),z:SP.z+Math.sin(gc)*(SP.R+1.1)};if(petBlocked(tg.x,tg.z,w.f))tg=petSpot(tg.x,tg.z,0,w.f)} // you're on the stairs: wait at the doorway
+  else{if(w.f!==of){w.mt+=dt;if(w.mt>.8){const sp=petSpot(ox,oz,yaw,of);w.x=sp.x;w.z=sp.z;w.f=of;w.mt=0}}else w.mt=0;tg=petSpot(ox,oz,yaw,w.f)}
+  const dx=tg.x-w.x,dz=tg.z-w.z,d=Math.hypot(dx,dz);let by=0;
+  if(d>6){w.x=tg.x;w.z=tg.z;w.st=0}
+  else if(d>.15){const sp=Math.min(d*3.5,4.6)*dt,nx=w.x+dx/d*sp,nz=w.z+dz/d*sp;let moved=false;
+    if(!petBlocked(nx,nz,w.f)){w.x=nx;w.z=nz;moved=true}else if(!petBlocked(nx,w.z,w.f)){w.x=nx;moved=true}else if(!petBlocked(w.x,nz,w.f)){w.z=nz;moved=true}
+    if(moved){w.ry=Math.atan2(dx,dz);by=Math.abs(Math.sin(t*13))*.07;w.st=Math.max(0,w.st-dt*2)}else w.st+=dt;
+    if(w.st>1){w.x=tg.x;w.z=tg.z;w.st=0}} // wedged for a second: hop to a free spot next to you
+  if(petBlocked(w.x,w.z,w.f)&&!inSp){w.bt+=dt;if(w.bt>.4){w.x=tg.x;w.z=tg.z;w.bt=0}}else w.bt=0; // somehow inside something: pop out
+  const wy=by+(w.f|0)*F1;
+  if(par){const a=w.x-par.position.x,b=w.z-par.position.z,c=Math.cos(par.rotation.y),s=Math.sin(par.rotation.y);pet.position.set(a*c-b*s,wy-par.position.y,a*s+b*c);pet.rotation.y=w.ry-par.rotation.y}else{pet.position.set(w.x,wy,w.z);pet.rotation.y=w.ry}}
 // ---- emotes ----
 var EM=['👋','👍','🥱','☕','🕺'],EMD=[2.2,1.6,2,2.4,3.2],fx=[],emTex={};
 function anim(g,m,t){const lift=animBase(g,m,t),u=g.userData,e=u.em;if(u.cup)u.cup.visible=false;
@@ -829,12 +808,36 @@ document.querySelectorAll('#set [data-q]').forEach(b=>b.onclick=()=>{SET.q=b.dat
 function setFP(v){SET.fp=!!v;if(SET.fp)fpPitch=0;saveSet();syncSet()}
 document.querySelectorAll('#set [data-fp]').forEach(b=>b.onclick=()=>setFP(b.dataset.fp==='1'));
 $('fpbtn').onclick=()=>setFP(!SET.fp);
-addEventListener('keydown',e=>{if(e.target.tagName!=='INPUT'&&me.on&&e.code==='KeyV')setFP(!SET.fp)});
+addEventListener('keydown',e=>{if(e.target.tagName!=='INPUT'&&me.on&&kbHit(e,'fp'))setFP(!SET.fp)});
 document.querySelectorAll('#set [data-j]').forEach(b=>b.onclick=()=>{SET.joy=b.dataset.j;saveSet();syncSet()});
 $('svol').oninput=()=>{SET.vol=+$('svol').value;$('vol').value=SET.vol;if(ambGain)ambGain.gain.value=SET.vol;saveSet()};
 $('sens').oninput=()=>{SET.sens=+$('sens').value;saveSet()};
 $('setbtn').onclick=()=>{$('set').classList.toggle('hide');syncSet()};$('setx').onclick=()=>$('set').classList.add('hide');
 $('vol').value=SET.vol;syncSet();saveSet();applyQ();
+// ---- controls: show, change, save ----
+const KB_RES=new Set(['Escape','Enter','NumpadEnter','Tab','ArrowUp','ArrowDown','ArrowLeft','ArrowRight','Digit1','Digit2','Digit3','Digit4','Digit5','Numpad1','Numpad2','Numpad3','Numpad4','Numpad5','Backspace','Delete','ContextMenu','CapsLock','ControlLeft','ControlRight','AltLeft','AltRight','MetaLeft','MetaRight','F5','F11','F12']);
+function kbName(b){const c=b.c;if(c==='Space')return 'Space';if(c==='ShiftLeft'||c==='ShiftRight')return 'Shift';if(b.k&&b.k!==' ')return b.k.toUpperCase();if(c.slice(0,3)==='Key')return c.slice(3);if(c.slice(0,5)==='Digit')return c.slice(5);return c.replace('Numpad','Num ')}
+function kbLoad(){for(const a in KB_DEF){const s=SET.kb&&SET.kb[a];KB[a]=(s&&typeof s.c==='string'&&s.c&&s.c.length<24)?{c:s.c,k:(typeof s.k==='string'&&s.k.length<=1)?s.k.toLowerCase():''}:Object.assign({},KB_DEF[a])}}
+function kbSave(){SET.kb={};for(const a in KB)if(KB[a].c!==KB_DEF[a].c||KB[a].k!==KB_DEF[a].k)SET.kb[a]=KB[a];saveSet()}
+function kbBuild(){const L=$('kbl');if(!L)return;L.textContent='';
+  for(const a in KB_DEF){const r=document.createElement('div');r.className='crow2';const sp=document.createElement('span');sp.style.width='130px';sp.textContent=KB_LABEL[a];
+    const b=document.createElement('button');b.className='op kbk'+(KBCAP===a?' on':'');b.dataset.a=a;b.textContent=KBCAP===a?'Press a key…':kbName(KB[a]);
+    b.onclick=()=>{KBCAP=KBCAP===a?null:a;clearTimeout(KBT);if(KBCAP)KBT=setTimeout(()=>{if(KBCAP)kbEnd('')},10000);$('kbmsg').textContent=KBCAP?'Press the new key for “'+KB_LABEL[a]+'” (Esc cancels).':'';kbBuild()};
+    r.append(sp,b);L.append(r)}}
+function kbEnd(msg){KBCAP=null;clearTimeout(KBT);$('kbmsg').textContent=msg||'';kbBuild();updHelp()}
+function kbCapKey(e){e.preventDefault();e.stopImmediatePropagation();if(e.repeat)return;const a=KBCAP;
+  if(e.code==='Escape'){kbEnd('');return}
+  const sh=e.code==='ShiftLeft'||e.code==='ShiftRight';
+  if(KB_RES.has(e.code)||(sh&&a!=='sprint')){kbEnd(sh?'Shift can only be used for sprint.':'That key is reserved. Pick another one.');return}
+  const nb={c:e.code,k:(e.key&&e.key.length===1)?e.key.toLowerCase():''},old=KB[a];let swapped='';
+  for(const o in KB){if(o!==a&&(KB[o].c===nb.c||(nb.k!==''&&KB[o].k===nb.k))){
+      if(old.c.slice(0,5)==='Shift'&&o!=='sprint'){kbEnd('“'+KB_LABEL[o]+'” already uses that key.');return}
+      KB[o]=Object.assign({},old);swapped=KB_LABEL[o]}}
+  KB[a]=nb;kbSave();kbEnd(swapped?'Done — swapped with “'+swapped+'”.':'Saved.')}
+function updHelp(){const k=a=>kbName(KB[a]);if($('fplab'))$('fplab').textContent='First-person view ('+k('fp')+')';if($('hideui'))$('hideui').title='Shortcut: '+k('hideui')}
+$('kbreset').onclick=()=>{SET.kb=null;kbLoad();saveSet();kbEnd('Controls reset to the defaults.')};
+$('setx').addEventListener('click',()=>{if(KBCAP)kbEnd('')});
+kbLoad();kbBuild();updHelp();
 {const el=$('joy'),kn=$('knob');let id=null;const mv=e=>{const r=el.getBoundingClientRect();let x=e.clientX-r.left-60,y=e.clientY-r.top-60;const d=Math.hypot(x,y),m=44;if(d>m){x*=m/d;y*=m/d}kn.style.left=(34+x)+'px';kn.style.top=(34+y)+'px';joy.x=x/m;joy.y=y/m};
   el.addEventListener('pointerdown',e=>{id=e.pointerId;try{el.setPointerCapture(id)}catch(x){}mv(e);e.preventDefault()});el.addEventListener('pointermove',e=>{if(e.pointerId===id)mv(e)});
   const up=e=>{if(e.pointerId===id){id=null;joy.x=joy.y=0;kn.style.left=kn.style.top='34px'}};el.addEventListener('pointerup',up);el.addEventListener('pointercancel',up);el.addEventListener('lostpointercapture',up)}
@@ -845,7 +848,7 @@ setInterval(()=>{if(me.on&&T.running&&T.mode==='focus'){const b=fm();focusSec++;
 // ---- hide UI ----
 function toggleUI(){document.body.classList.toggle('uihid');$('hideui').textContent=document.body.classList.contains('uihid')?'Show UI':'Hide UI'}
 $('hideui').onclick=toggleUI;
-addEventListener('keydown',e=>{if(e.target.tagName!=='INPUT'&&e.key.toLowerCase()==='h')toggleUI()});
+addEventListener('keydown',e=>{if(e.target.tagName!=='INPUT'&&kbHit(e,'hideui'))toggleUI()});
 // ---- sitting ----
 function freeSeat(){let best=null,bd=1.8;for(const s of seats){if((s.f|0)!==me.f)continue;const d=Math.hypot(s.x-me.x,s.z-me.z);if(d<bd){let taken=false;for(const o of peerMesh.values())if(o.s&&(o.fl|0)===(s.f|0)&&Math.hypot(o.tx-s.x,o.tz-s.z)<.5)taken=true;if(!taken){best=s;bd=d}}}return best}
 function sit(){const s=freeSeat();if(!s)return;me.seat=s;const sh=s.sofa?.2:.1;me.x=s.x+Math.sin(s.ry)*sh;me.z=s.z+Math.cos(s.ry)*sh;me.yaw=s.ry;sendPresence(true)}
@@ -853,7 +856,7 @@ function stand(){if(!me.seat)return;const s=me.seat;me.seat=null;
   if(s.ex!==undefined){me.x=s.ex;me.z=s.ez}else if(s.sofa){me.x=s.x+Math.sin(s.ry)*1.2;me.z=s.z+Math.cos(s.ry)*1.2}else{me.x=s.x+Math.cos(s.ry)*1.1;me.z=s.z-Math.sin(s.ry)*1.1}
   sendPresence(true)}
 function toggleSeat(){if(!me.on)return;me.seat?stand():sit()}
-addEventListener('keydown',e=>{if(e.target.tagName==='INPUT'||!me.on)return;if(e.key.toLowerCase()==='e')toggleSeat()});
+addEventListener('keydown',e=>{if(e.target.tagName==='INPUT'||!me.on)return;if(kbHit(e,'sit'))toggleSeat()});
 $('hint').onclick=toggleSeat;
 setInterval(()=>{const h=$('hint');if(!me.on){h.classList.add('hide');return}
   const s=me.seat?1:freeSeat();h.textContent=me.seat?'Seated · press E to stand':'Press E to sit here';h.classList.toggle('hide',!s)},200);
@@ -916,7 +919,7 @@ window.stopVoice=()=>{if(VC.mic){VC.mic.getTracks().forEach(t=>t.stop());VC.mic=
 $('mic').onclick=toggleMic;$('micfab').onclick=toggleMic;micUI();
 setInterval(()=>{const touch=SET.joy==='on'||(SET.joy==='auto'&&matchMedia('(pointer:coarse)').matches);const sh=!(touch&&me.on&&$('join').classList.contains('hide'));$('micfab').classList.toggle('hide',sh);$('mutefab').classList.toggle('hide',sh);$('jumpfab').classList.toggle('hide',sh)},400);
 $('jumpfab').addEventListener('pointerdown',e=>{e.preventDefault();doJump()});
-addEventListener('keydown',e=>{if(e.target.tagName==='INPUT'||!me.on||!$('join').classList.contains('hide'))return;if(e.key.toLowerCase()==='m')toggleMic();else if(e.key.toLowerCase()==='k'&&!e.repeat)toggleMute()});
+addEventListener('keydown',e=>{if(e.target.tagName==='INPUT'||!me.on||!$('join').classList.contains('hide'))return;if(kbHit(e,'mic'))toggleMic();else if(kbHit(e,'mute')&&!e.repeat)toggleMute()});
 setInterval(()=>{
   if(!VC.nodes.size){return}
   const c=VC.ctx;if(!c)return;const sy=Math.sin(camYaw),cy=Math.cos(camYaw),talking=[];
@@ -946,14 +949,14 @@ function jingle(a,gap,type){a.forEach((f,i)=>setTimeout(()=>beep(f,.14,type||'sq
 // modals + interaction spots
 function openModal(id){if(MODAL)return;MODAL=id;clearKeys();$(id).classList.remove('hide')}
 function closeModal(){if(!MODAL)return;if(MODAL==='arc')pongStop();if(MODAL==='snk')snkStop();if(MODAL==='chs'){chSel=-1;chTg=[];chPend=null}if(MODAL==='padm')padSave();$(MODAL).classList.add('hide');MODAL=null;clearKeys();sendPresence(true)}
-['arc','cof','chs','padm','tdm','uno','snk','pol','ttt','spo'].forEach(id=>$(id).addEventListener('pointerdown',e=>{if(e.target===$(id))closeModal()}));
+['arc','cof','chs','padm','tdm','uno','snk','pol','ttt'].forEach(id=>$(id).addEventListener('pointerdown',e=>{if(e.target===$(id))closeModal()}));
 $('arcx').onclick=closeModal;$('cofx').onclick=closeModal;
 const SPOTS=[{k:'cof',x:-5,z:-7.5,t:'☕ Order coffee'},{k:'arc',x:ARC.x,z:ARC.z,f:1,t:'🕹 Play arcade'}];
 function nearSpot(){if(!me.on||MODAL||!$('join').classList.contains('hide'))return null;let b=null,bd=2.7;for(const s of SPOTS){if((s.f|0)!==me.f)continue;if(me.seat&&s.k!=='chs'&&s.k!=='padm'&&s.k!=='uno'&&s.k!=='pol'&&s.k!=='ttt')continue;const d=Math.hypot(s.x-me.x,s.z-me.z);if(d<bd&&d<(s.r||99)){bd=d;b=s}}return b}
 function useSpot(){const s=nearSpot();if(!s)return;if(s.k==='fire'){fireToggle();return}openModal(s.k);if(s.k==='arc')pongReset();else if(s.k==='chs')chOpen();else if(s.k==='padm')padOpen(s.d);else if(s.k==='uno')unoOpen();else if(s.k==='snk')snkOpen();else if(s.k==='pol')poolOpen();else if(s.k==='ttt')tttOpen();else drawMenu()}
 setInterval(()=>{const s=nearSpot(),a=$('act');if(s){a.textContent=s.t+(matchMedia('(pointer:coarse)').matches?'':' (F)');a.classList.remove('hide')}else a.classList.add('hide')},150);
 $('act').onclick=useSpot;
-addEventListener('keydown',e=>{if(e.target.tagName==='INPUT'||e.repeat)return;if(e.key.toLowerCase()==='f')useSpot()});
+addEventListener('keydown',e=>{if(e.target.tagName==='INPUT'||e.repeat)return;if(kbHit(e,'use'))useSpot()});
 // pool: Space or Enter shoots (also works while the power slider has focus)
 addEventListener('keydown',e=>{if(MODAL!=='pol')return;const t=e.target;if(t.tagName==='INPUT'&&t.type!=='range')return;
   if(e.code==='Space'||e.code==='Enter'){e.preventDefault();e.stopImmediatePropagation();if(!e.repeat)poolDoShoot()}},true);
@@ -1238,7 +1241,7 @@ function musicSet(on){const c=on?vctx():VC.ctx;MU.on=!!on&&!!c;$('mus').textCont
   if(MU.on){muInit(c);MU.next=c.currentTime+.1;MU.step=0;MU.bar=0;MU.out.gain.cancelScheduledValues(c.currentTime);MU.out.gain.setTargetAtTime(muLevel(),c.currentTime,.3);MU.timer=setInterval(muTick,100);muTick()}
   else if(MU.out&&c)MU.out.gain.setTargetAtTime(0,c.currentTime,.15)}
 $('mus').onclick=()=>musicSet(!MU.on);
-addEventListener('keydown',e=>{if(e.target.tagName==='INPUT'||!me.on||!$('join').classList.contains('hide')||e.repeat)return;if(e.key.toLowerCase()==='n')musicSet(!MU.on)});
+addEventListener('keydown',e=>{if(e.target.tagName==='INPUT'||!me.on||!$('join').classList.contains('hide')||e.repeat)return;if(kbHit(e,'music'))musicSet(!MU.on)});
 setInterval(()=>{if(MU.on&&MU.out&&VC.ctx)MU.out.gain.setTargetAtTime(muLevel(),VC.ctx.currentTime,.2)},400);
 
 // ---- cozy extras: day/night, weather, holiday lights, fireplace, bookshelf ----
@@ -1387,7 +1390,7 @@ $('tdclr').onclick=()=>{TASKS=TASKS.filter(t=>!t.done);taskSave();taskRender()};
 $('tdx').onclick=closeModal;
 function taskOpen(){if(MODAL)return;openModal('tdm');taskRender();if(!matchMedia('(pointer:coarse)').matches)$('tdin').focus()}
 $('tdbtn').onclick=taskOpen;
-addEventListener('keydown',e=>{if(e.target.tagName==='INPUT'||e.target.tagName==='TEXTAREA'||e.repeat||MODAL||!me.on||!$('join').classList.contains('hide'))return;if(e.key.toLowerCase()==='t')taskOpen()});
+addEventListener('keydown',e=>{if(e.target.tagName==='INPUT'||e.target.tagName==='TEXTAREA'||e.repeat||MODAL||!me.on||!$('join').classList.contains('hide'))return;if(kbHit(e,'tasks'))taskOpen()});
 setInterval(()=>{if(MODAL!=='tdm')taskRender()},60000); // refresh overdue status as the day changes
 taskRender();
 
@@ -1876,126 +1879,7 @@ function updFloors(){if(!roofG)return;const ins=me.on&&$('join').classList.conta
 function applyHide(){const hide=FMODE==='f1'&&!(typeof SET==='object'&&SET&&SET.hide===false);GROUNDOBJ.forEach(o=>{if(hide){if(o.userData._wv===undefined)o.userData._wv=o.visible;o.visible=false}else if(o.userData._wv!==undefined){o.visible=o.userData._wv;delete o.userData._wv}})}
 
 
-// ===== Spotify remote control (Spotify Web API, "PKCE" login — no server or secret needed) =====
-const SPO={cid:'',tok:null,st:null,t0:0,devs:[],pls:[],dev:null,player:null,err:'',last:0,busy:false,vol:null,volT:0,volTm:0};
-const SPO_SC='user-read-playback-state user-modify-playback-state user-read-currently-playing streaming user-read-email user-read-private playlist-read-private';
-try{SPO.cid=localStorage.getItem('cafeSpotifyCid')||'';SPO.tok=JSON.parse(localStorage.getItem('cafeSpotifyTok')||'null')}catch(e){}
-const spoRedirect=()=>location.origin+location.pathname;
-const spoOkPage=()=>location.protocol==='https:'||(location.protocol==='http:'&&/^(127\.0\.0\.1|\[::1\])$/.test(location.hostname));
-function b64u(buf){let s='';new Uint8Array(buf).forEach(c=>s+=String.fromCharCode(c));return btoa(s).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')}
-function spoRand(n){const a=new Uint8Array(n);crypto.getRandomValues(a);return b64u(a).slice(0,n)}
-async function spoChallenge(v){return b64u(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(v)))}
-function spoGo(url){location.href=url}
-async function spoLogin(){const cid=$('spocid').value.trim();
-  if(!/^[0-9a-f]{32}$/i.test(cid)){SPO.err='That doesn’t look like a Client ID (it has 32 letters and numbers).';return spoUI()}
-  if(!spoOkPage()){SPO.err='Spotify login only works when the café is opened from its real web address (https://…), not from a preview window or a file.';return spoUI()}
-  SPO.cid=cid;try{localStorage.setItem('cafeSpotifyCid',cid)}catch(e){}
-  const v=spoRand(64),st=spoRand(16),ch=await spoChallenge(v);
-  try{localStorage.setItem('cafeSpotifyPkce',JSON.stringify({v,st,t:Date.now()}));localStorage.setItem('cafeSpotifyHash',location.hash)}catch(e){}
-  spoGo('https://accounts.spotify.com/authorize?'+new URLSearchParams({client_id:cid,response_type:'code',redirect_uri:spoRedirect(),code_challenge_method:'S256',code_challenge:ch,state:st,scope:SPO_SC}).toString())}
-async function spoTokenReq(params){const r=await fetch('https://accounts.spotify.com/api/token',{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:new URLSearchParams(Object.assign({client_id:SPO.cid},params)).toString()});
-  let j={};try{j=await r.json()}catch(e){}
-  if(!r.ok||!j.access_token)throw new Error(j.error_description||j.error||'Spotify login failed');
-  SPO.tok={a:j.access_token,r:j.refresh_token||(SPO.tok&&SPO.tok.r)||'',e:Date.now()+Math.max(60,(j.expires_in||3600)-60)*1000};
-  try{localStorage.setItem('cafeSpotifyTok',JSON.stringify(SPO.tok))}catch(e){}}
-async function spoFinish(R){if(!R)return;let p=null;try{p=JSON.parse(localStorage.getItem('cafeSpotifyPkce')||'null');localStorage.removeItem('cafeSpotifyPkce')}catch(e){}
-  if(R.err){SPO.err='Spotify login was cancelled.';return spoUI()}
-  if(!p||p.st!==R.state||Date.now()-p.t>600000){SPO.err='Spotify login could not be verified. Please try again.';return spoUI()}
-  try{await spoTokenReq({grant_type:'authorization_code',code:R.code,redirect_uri:spoRedirect(),code_verifier:p.v});SPO.err='';addMsg('café','🎧 Spotify connected! Open “🎧 Spotify” in the top-right panel.',false);spoSync(true)}
-  catch(e){SPO.err='Spotify login failed: '+e.message}spoUI()}
-function spoLogout(msg){SPO.tok=null;SPO.st=null;SPO.devs=[];SPO.pls=[];SPO.err=msg||'';try{localStorage.removeItem('cafeSpotifyTok')}catch(e){}
-  if(SPO.player){try{SPO.player.disconnect()}catch(e){}SPO.player=null;SPO.dev=null}spoUI()}
-async function spoAccess(){if(!SPO.tok)return null;
-  if(Date.now()>=SPO.tok.e){if(!SPO.tok.r){spoLogout('Your Spotify session ended. Please connect again.');return null}
-    try{await spoTokenReq({grant_type:'refresh_token',refresh_token:SPO.tok.r})}catch(e){spoLogout('Your Spotify session ended. Please connect again.');return null}}
-  return SPO.tok.a}
-async function spoApi(method,path,body){const t=await spoAccess();if(!t)return{status:401,json:null};
-  try{const r=await fetch('https://api.spotify.com/v1'+path,{method,headers:Object.assign({Authorization:'Bearer '+t},body?{'Content-Type':'application/json'}:{}),body:body?JSON.stringify(body):undefined});
-    let j=null;if(r.status!==204){try{j=await r.json()}catch(e){}}
-    if(r.status===401)spoLogout('Your Spotify session ended. Please connect again.');
-    return{status:r.status,json:j}}catch(e){return{status:0,json:null}}}
-function spoErr(r){const ok=r.status>=200&&r.status<300;
-  SPO.err=ok?'':r.status===403?'Spotify says controlling playback needs Spotify Premium.':r.status===404?'No active Spotify device. Open Spotify on your phone or computer, or press “Use this browser as a speaker”.':r.status===429?'Spotify is busy — wait a few seconds and try again.':r.status===0?'Could not reach Spotify. Check your connection.':r.status===401?SPO.err:'Spotify error '+r.status+((r.json&&r.json.error&&r.json.error.message)?': '+r.json.error.message:'')}
-async function spoSync(force){if(!SPO.tok||SPO.busy)return;const now=Date.now();if(!force&&now-SPO.last<2000)return;SPO.last=now;SPO.busy=true;
-  try{const r=await spoApi('GET','/me/player');
-    if(r.status===200&&r.json){SPO.st=r.json;SPO.t0=Date.now();if(/No active Spotify device|Could not reach/.test(SPO.err))SPO.err='';if(r.json.device&&Date.now()-SPO.volT>3000)SPO.vol=r.json.device.volume_percent}
-    else if(r.status===204)SPO.st=null;else spoErr(r)}finally{SPO.busy=false}
-  spoUI()}
-async function spoCmd(method,path,body){const r=await spoApi(method,path,body);spoErr(r);if(r.status>=200&&r.status<300)setTimeout(()=>spoSync(true),400);spoUI();return r}
-async function spoPlay(body){let r=await spoApi('PUT','/me/player/play',body);
-  if(r.status===404&&SPO.dev){await spoApi('PUT','/me/player',{device_ids:[SPO.dev],play:false});r=await spoApi('PUT','/me/player/play?device_id='+SPO.dev,body)}
-  spoErr(r);if(r.status>=200&&r.status<300)setTimeout(()=>spoSync(true),500);spoUI()}
-const spoToggle=()=>(SPO.st&&SPO.st.is_playing)?spoCmd('PUT','/me/player/pause'):spoPlay();
-function spoParse(s){s=(s||'').trim();const m=s.match(/^spotify:(track|album|playlist|artist|show|episode):([A-Za-z0-9]{10,30})$/)||s.match(/open\.spotify\.com\/(?:intl-[a-z]+\/)?(track|album|playlist|artist|show|episode)\/([A-Za-z0-9]{10,30})/);
-  return m?{type:m[1],uri:'spotify:'+m[1]+':'+m[2]}:null}
-const spoBody=(type,uri)=>(type==='track'||type==='episode')?{uris:[uri]}:{context_uri:uri};
-function spoPlayLink(){const p=spoParse($('spolink').value);if(!p){SPO.err='That doesn’t look like a Spotify link (track, album, playlist, artist or show).';return spoUI()}$('spolink').value='';spoPlay(spoBody(p.type,p.uri))}
-async function spoSearch(){const q=$('spoq').value.trim();if(!q)return;const r=await spoApi('GET','/search?type=track,playlist&limit=5&q='+encodeURIComponent(q));const box=$('spores');box.textContent='';
-  if(r.status!==200||!r.json){spoErr(r);return spoUI()}
-  const items=[];((r.json.tracks&&r.json.tracks.items)||[]).forEach(t=>{if(t)items.push({ic:'🎵',n:t.name,sub:(t.artists||[]).map(a=>a.name).join(', '),body:{uris:[t.uri]}})});
-  ((r.json.playlists&&r.json.playlists.items)||[]).forEach(p=>{if(p)items.push({ic:'📃',n:p.name,sub:'playlist',body:{context_uri:p.uri}})});
-  if(!items.length){box.textContent='No results.';return}
-  items.forEach(it=>{const d=document.createElement('div');d.className='spri';const a=document.createElement('span');a.textContent=it.ic;const b=document.createElement('span');b.style.cssText='flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap';b.textContent=it.n+(it.sub?' — '+it.sub:'');d.append(a,b);d.onclick=()=>{box.textContent='';spoPlay(it.body)};box.append(d)})}
-async function spoLoadDevices(){const r=await spoApi('GET','/me/player/devices');if(r.status!==200||!r.json)return;SPO.devs=r.json.devices||[];spoUI()}
-async function spoLoadPlaylists(){const r=await spoApi('GET','/me/playlists?limit=30');if(r.status!==200||!r.json)return;SPO.pls=(r.json.items||[]).filter(Boolean);spoUI()}
-function spoSdk(){
-  if(SPO.player){try{SPO.player.activateElement()}catch(e){}if(SPO.dev)spoApi('PUT','/me/player',{device_ids:[SPO.dev],play:false}).then(()=>spoSync(true));return}
-  SPO.err='Starting the in-browser player…';spoUI();
-  window.onSpotifyWebPlaybackSDKReady=()=>{const pl=new Spotify.Player({name:'Study Café (this browser)',getOAuthToken:cb=>{spoAccess().then(t=>{if(t)cb(t)})},volume:.6});
-    pl.addListener('ready',({device_id})=>{SPO.dev=device_id;SPO.err='';spoApi('PUT','/me/player',{device_ids:[device_id],play:false}).then(()=>{spoLoadDevices();spoSync(true)})});
-    pl.addListener('not_ready',()=>{SPO.dev=null});
-    pl.addListener('autoplay_failed',()=>{SPO.err='Your browser blocked autoplay — press play again.';spoUI()});
-    ['initialization_error','authentication_error','account_error','playback_error'].forEach(ev=>pl.addListener(ev,e=>{SPO.err=ev==='account_error'?'Playing in the browser needs Spotify Premium.':'Spotify player problem: '+((e&&e.message)||ev);spoUI()}));
-    pl.connect();SPO.player=pl};
-  if(window.Spotify&&window.Spotify.Player){window.onSpotifyWebPlaybackSDKReady();return}
-  if(!document.getElementById('spoSdk')){const s=document.createElement('script');s.id='spoSdk';s.src='https://sdk.scdn.co/spotify-player.js';s.onerror=()=>{SPO.err='Could not load the Spotify player.';spoUI()};document.head.appendChild(s)}}
-const spoFmt=ms=>{ms=Math.max(0,Math.round((ms||0)/1000));return Math.floor(ms/60)+':'+String(ms%60).padStart(2,'0')};
-function spoPos(){const st=SPO.st;if(!st||!st.item)return 0;return Math.min(st.item.duration_ms||0,(st.progress_ms||0)+(st.is_playing?Date.now()-SPO.t0:0))}
-function spoUI(){const con=!!SPO.tok,st=SPO.st,it=st&&st.item;
-  if(!$('spo'))return;
-  $('spoerr').textContent=SPO.err||'';$('sposet').classList.toggle('hide',con);$('spomain').classList.toggle('hide',!con);
-  if(!con){const ok=spoOkPage();const v=ok?spoRedirect():'';if($('spored').value!==v)$('spored').value=v;$('spored').placeholder=ok?'':'(not available in this window)';
-    $('sponote').textContent=ok?'':'⚠ This page is not running from a real web address (it looks like a preview window or a local file), so it has no address to give Spotify. Open the café from its website — for example https://your-name.github.io/your-repo/ — and do the setup there.';
-    $('spocopy').disabled=!ok;$('spologin').disabled=!ok;if(!$('spocid').value&&SPO.cid)$('spocid').value=SPO.cid}
-  else{
-    $('spotitle').textContent=it?it.name:(st?'Paused':'Nothing playing');
-    $('spoartist').textContent=it?((it.artists||[]).map(a=>a.name).join(', ')||it.show&&it.show.name||''):(st?'':'Pick a playlist, paste a link or search below.');
-    const img=(it&&((it.album&&it.album.images)||it.images)||[]),u=img.length?(img[1]||img[0]).url:'';if(u){if($('spoart').getAttribute('src')!==u)$('spoart').setAttribute('src',u);$('spoart').style.visibility='visible'}else{$('spoart').removeAttribute('src');$('spoart').style.visibility='hidden'}
-    $('spodev').textContent=st&&st.device?'🔊 '+st.device.name:'';
-    $('spoplay').textContent=st&&st.is_playing?'⏸':'▶';$('sposhuf').classList.toggle('on',!!(st&&st.shuffle_state));
-    $('sporep').classList.toggle('on',!!(st&&st.repeat_state&&st.repeat_state!=='off'));$('sporep').textContent=st&&st.repeat_state==='track'?'🔂':'🔁';
-    if(SPO.vol!==null&&document.activeElement!==$('spovol')){$('spovol').value=SPO.vol;$('spovolv').textContent=SPO.vol+'%'}
-    const D=$('spodevs');if(D.dataset.sig!==JSON.stringify(SPO.devs.map(d=>d.id+d.is_active))){D.dataset.sig=JSON.stringify(SPO.devs.map(d=>d.id+d.is_active));D.textContent='';
-      if(!SPO.devs.length){const o=document.createElement('option');o.textContent='No devices found — open Spotify somewhere';o.value='';D.append(o)}
-      SPO.devs.forEach(d=>{const o=document.createElement('option');o.value=d.id;o.textContent=(d.is_active?'▶ ':'')+d.name+' ('+d.type+')';if(d.is_active)o.selected=true;D.append(o)})}
-    const P=$('spopls');if(P.dataset.n!==String(SPO.pls.length)){P.dataset.n=String(SPO.pls.length);P.textContent='';const o=document.createElement('option');o.value='';o.textContent=SPO.pls.length?'Choose a playlist…':'(no playlists found)';P.append(o);SPO.pls.forEach(p=>{const q=document.createElement('option');q.value=p.uri;q.textContent=p.name;P.append(q)})}
-    spoProg()}
-  spoMini()}
-function spoProg(){if(!SPO.tok)return;const it=SPO.st&&SPO.st.item,d=it?it.duration_ms||0:0,p=spoPos();$('spobar').style.width=d?(p/d*100)+'%':'0%';$('spotl').textContent=spoFmt(p);$('spotr').textContent=d?spoFmt(d):'0:00'}
-function spoMini(){const it=SPO.st&&SPO.st.item,show=!!(SPO.tok&&it&&me.on&&$('join').classList.contains('hide'));$('spmini').classList.toggle('hide',!show);
-  if(show){$('spmtxt').textContent=it.name+((it.artists&&it.artists.length)?' — '+it.artists.map(a=>a.name).join(', '):'');$('spmplay').textContent=SPO.st.is_playing?'⏸':'▶'}}
-function spoOpen(){spoUI();if(SPO.tok){spoSync(true);spoLoadDevices();if(!SPO.pls.length)spoLoadPlaylists()}}
-// wiring
-$('spobtn').onclick=()=>{if(MODAL)return;openModal('spo');spoOpen()};$('spox').onclick=closeModal;
-$('spologin').onclick=spoLogin;$('spocid').addEventListener('keydown',e=>{if(e.key==='Enter')spoLogin()});
-$('spocopy').onclick=()=>{try{navigator.clipboard.writeText($('spored').value)}catch(e){$('spored').select()}};
-$('spoplay').onclick=spoToggle;$('spmplay').onclick=spoToggle;
-$('spoprev').onclick=$('spmprev').onclick=()=>spoCmd('POST','/me/player/previous');$('sponext').onclick=$('spmnext').onclick=()=>spoCmd('POST','/me/player/next');
-$('sposhuf').onclick=()=>spoCmd('PUT','/me/player/shuffle?state='+!(SPO.st&&SPO.st.shuffle_state));
-$('sporep').onclick=()=>{const c=SPO.st&&SPO.st.repeat_state||'off';spoCmd('PUT','/me/player/repeat?state='+(c==='off'?'context':c==='context'?'track':'off'))};
-$('spoprog').onclick=e=>{const it=SPO.st&&SPO.st.item;if(!it)return;const r=$('spoprog').getBoundingClientRect(),f=Math.max(0,Math.min(1,(e.clientX-r.left)/(r.width||1)));spoCmd('PUT','/me/player/seek?position_ms='+Math.round(f*it.duration_ms))};
-$('spovol').oninput=()=>{const v=+$('spovol').value;SPO.vol=v;SPO.volT=Date.now();$('spovolv').textContent=v+'%';clearTimeout(SPO.volTm);SPO.volTm=setTimeout(()=>spoApi('PUT','/me/player/volume?volume_percent='+v),250)};
-$('spodevs').onchange=()=>{const id=$('spodevs').value;if(id)spoCmd('PUT','/me/player',{device_ids:[id],play:true})};$('spodrf').onclick=spoLoadDevices;
-$('spobrowser').onclick=spoSdk;
-$('spopls').onchange=()=>{const u=$('spopls').value;if(u){spoPlay({context_uri:u});$('spopls').value=''}};
-$('spolinkgo').onclick=spoPlayLink;$('spolink').addEventListener('keydown',e=>{if(e.key==='Enter')spoPlayLink()});
-$('spoqgo').onclick=spoSearch;$('spoq').addEventListener('keydown',e=>{if(e.key==='Enter')spoSearch()});
-$('spoout').onclick=()=>spoLogout('');
-// keep it light: poll Spotify only while connected, slowly when the window is closed, never in a hidden tab
-setInterval(()=>{if(!SPO.tok)return;if(MODAL==='spo')spoProg();else if(SPO.st&&SPO.st.item)spoMini();
-  if(document.hidden)return;const every=MODAL==='spo'?2500:8000;if(Date.now()-SPO.last>every)spoSync()},500);
-spoFinish(SPO_RET);spoUI();
-
+try{Object.keys(localStorage).filter(k=>/^cafeSp(otify|p)/.test(k)).forEach(k=>localStorage.removeItem(k))}catch(e){} // clears anything older versions saved
 // ---- performance pass (once, after the whole scene exists) ----
 {scene.traverse(o=>{if(o.isMesh&&o.castShadow&&o.geometry){if(!o.geometry.boundingSphere)o.geometry.computeBoundingSphere();if(o.geometry.boundingSphere.radius*Math.max(o.scale.x,o.scale.y,o.scale.z)<.2)o.castShadow=false}}); // tiny objects don't need shadows
   const bx=new THREE.Box3();scene.children.forEach(o=>{if(!(o.isMesh||o.isGroup)||o===upper||o===roofG||o===meMesh||o===mePet||(o.userData&&o.userData.legs))return;bx.setFromObject(o);if(bx.isEmpty())return;
