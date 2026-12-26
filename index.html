@@ -112,7 +112,7 @@ textarea{font:inherit;width:100%;box-sizing:border-box;padding:8px 10px;border-r
     <div class="small" id="tcfg" style="margin-top:6px;display:flex;gap:6px;align-items:center;flex-wrap:wrap">Focus <input id="fmin" type="number" inputmode="numeric" min="1" max="180" value="25" aria-label="Focus minutes" style="width:48px;margin:0;padding:3px 4px;font-size:13px;text-align:center"> Break <input id="bmin" type="number" inputmode="numeric" min="1" max="60" value="5" aria-label="Break minutes" style="width:44px;margin:0;padding:3px 4px;font-size:13px;text-align:center"> min <button id="tsnd" title="Test the alarm sound" aria-label="Test the alarm sound" style="padding:3px 8px">🔔</button></div><div class="small" style="margin-top:6px">🪙 <b id="coins">0</b> coins</div></div>
   <div class="card" style="text-align:right"><div class="small" id="zone">Group tables</div><div class="small" id="who">1 studying</div><div class="small" id="vst"></div><div class="small">Room <b id="rcode">—</b> <button id="rcopy" style="padding:2px 8px;font-size:12px">Copy invite</button></div>
     <div style="margin-top:6px;display:flex;gap:6px;justify-content:flex-end;flex-wrap:wrap"><button id="whobtn">👥 Who’s here</button><button id="helpbtn">🙋 Need help</button><button id="tdbtn">📋 Tasks</button><button id="setbtn">⚙ Settings</button></div>
-    <div style="margin-top:6px;display:flex;gap:6px;justify-content:flex-end;flex-wrap:wrap;align-items:center"><button id="mutebtn" title="Mute text chat and voice chat from other players (shortcut: K)">🔊 Chat &amp; voice: On</button><button id="snd">🔊 Ambience: Off</button><button id="mus" title="Chill lo-fi music (N)">🎵 Music: Off</button><button id="mic" title="Proximity voice chat (M to mute/unmute)">🎤 Mic: Off</button><input type="range" id="vol" class="hide" min="0" max="1" step=".05" value=".5" title="Volume"><button id="edit">Customize</button><button id="leave">Leave café</button></div></div>
+    <div style="margin-top:6px;display:flex;gap:6px;justify-content:flex-end;flex-wrap:wrap;align-items:center"><button id="mutebtn" title="Mute text chat and voice chat from other players (shortcut: K)">🔊 Chat &amp; voice: On</button><button id="snd">🔊 Ambience: Off</button><button id="mus" title="Music (N)">🎵 Music: Off</button><button id="musnext" title="Next music style" aria-label="Next music style">⏭</button><button id="mic" title="Proximity voice chat (M to mute/unmute)">🎤 Mic: Off</button><input type="range" id="vol" class="hide" min="0" max="1" step=".05" value=".5" title="Volume"><button id="edit">Customize</button><button id="leave">Leave café</button></div></div>
 </div>
 <button id="jumpfab" class="hide" aria-label="Jump" title="Jump">⬆</button>
 <button id="mutefab" class="hide" aria-label="Mute chat and voice" title="Mute chat and voice from other players">🔊</button>
@@ -133,6 +133,7 @@ textarea{font:inherit;width:100%;box-sizing:border-box;padding:8px 10px;border-r
 <div class="crow2"><span>Touch controls</span><button class="op" data-j="auto">Auto</button><button class="op" data-j="on">On</button><button class="op" data-j="off">Off</button></div>
 <div class="crow2"><span>Time of day</span><button class="op" data-tod="auto">Auto</button><button class="op" data-tod="day">Day</button><button class="op" data-tod="dusk">Dusk</button><button class="op" data-tod="night">Night</button></div>
 <div class="crow2"><span>Weather</span><button class="op" data-wx="auto">Auto</button><button class="op" data-wx="off">Clear</button><button class="op" data-wx="rain">Rain</button><button class="op" data-wx="snow">Snow</button></div>
+<div class="crow2"><span>Music style</span><select id="musel" style="flex:1;min-width:0;background:rgba(255,255,255,.08);color:inherit;border:1px solid var(--acc);border-radius:8px;padding:5px;font-size:13px"></select></div><div class="small" id="musnow" style="min-height:1em;opacity:.8"></div>
 <details id="kbsec" style="margin-top:8px"><summary style="cursor:pointer;font-size:13px">⌨ Controls — click a key to change it</summary>
  <div id="kbl"></div>
  <div class="small" id="kbmsg" style="color:var(--acc);min-height:1em"></div>
@@ -785,7 +786,7 @@ function goTo(o){if(!me.on||!o)return;if(me.seat)stand();const tx=o.g.position.x
 $('whobtn').onclick=()=>{$('whop').classList.toggle('hide');renderWho()};$('whox').onclick=()=>$('whop').classList.add('hide');
 $('helpbtn').onclick=()=>{me.help=!me.help;$('helpbtn').classList.toggle('on',me.help);sendPresence(true)};
 // ---- settings + touch ----
-var SET={sens:1,q:'med',joy:'auto',vol:.5,fp:false,fps:60,hide:true,hidep:true,v:2},joy={x:0,y:0};
+var SET={sens:1,q:'med',joy:'auto',vol:.5,fp:false,fps:60,hide:true,hidep:true,mus:'auto',v:2},joy={x:0,y:0};
 try{const raw=localStorage.getItem('cafeSet');if(matchMedia('(pointer:coarse)').matches)SET.fps=30;if(raw){const o=JSON.parse(raw);if(!(o.v>=2)){o.q='med';if(!o.fps)o.fps=SET.fps;o.v=2}Object.assign(SET,o)}}catch(e){}
 function saveSet(){try{localStorage.setItem('cafeSet',JSON.stringify(SET))}catch(e){}}
 function applyLights(){const q=SET.q,hi=q==='high',lo=q==='low',pl=[];scene.traverse(o=>{if(o.isPointLight)pl.push(o)});
@@ -1208,14 +1209,14 @@ $('chsx').onclick=closeModal;
 function chOpen(){sendPresence(true);chSel=-1;chTg=[];chPend=null;if(chRole())chFlip=chRole()==='b';chUI(true);chDraw()}
 setInterval(()=>{if(MODAL==='chs')chUI()},900);
 
-// ---- chill lo-fi music (generated live with Web Audio, toggle with the button or N) ----
-const MU={on:false,out:null,send:null,timer:null,next:0,step:0,bar:0,nb:null};
-const MU_BPM=72,MU_STEP=60/MU_BPM/2;
-const MU_CH=[[53,57,60,64],[52,55,59,62],[50,53,57,64],[48,52,55,59]],MU_BASS=[41,40,38,36],MU_PENT=[60,62,64,67,69,72,74];
+// ---- music: ten styles generated live with Web Audio (no files). Pick one in Settings, or leave it on shuffle. ----
+const MU={on:false,out:null,send:null,dl:null,timer:null,next:0,step:0,bar:0,nb:null,T:null,S:60/72/2,t0:0,bed:null,auto:true,last:-1};
+const MU_AUTO=150; // shuffle: change style after about this many seconds
 const mtof=n=>440*Math.pow(2,(n-69)/12);
+const mrnd=a=>a[(Math.random()*a.length)|0];
 function muInit(c){if(MU.out)return;
   MU.out=c.createGain();MU.out.gain.value=0;MU.out.connect(c.destination);
-  const dl=c.createDelay(1);dl.delayTime.value=MU_STEP*3;const fb=c.createGain();fb.gain.value=.35;const lp=c.createBiquadFilter();lp.type='lowpass';lp.frequency.value=1800;
+  const dl=c.createDelay(1);dl.delayTime.value=MU.S*3;const fb=c.createGain();fb.gain.value=.35;const lp=c.createBiquadFilter();lp.type='lowpass';lp.frequency.value=1800;MU.dl=dl;
   MU.send=c.createGain();MU.send.gain.value=.3;MU.send.connect(dl);dl.connect(lp);lp.connect(fb);fb.connect(dl);lp.connect(MU.out);
   const n=c.sampleRate*2,b=c.createBuffer(1,n,c.sampleRate),d=b.getChannelData(0);for(let i=0;i<n;i++)d[i]=Math.random()*2-1;MU.nb=b}
 function muTone(c,f,t,dur,type,vol,cut,send){const o=c.createOscillator(),o2=c.createOscillator(),g=c.createGain(),lp=c.createBiquadFilter();
@@ -1225,22 +1226,119 @@ function muTone(c,f,t,dur,type,vol,cut,send){const o=c.createOscillator(),o2=c.c
   o.start(t);o2.start(t);o.stop(t+dur+.05);o2.stop(t+dur+.05)}
 function muNoise(c,t,dur,type,freq,vol){const s=c.createBufferSource();s.buffer=MU.nb;const f=c.createBiquadFilter();f.type=type;f.frequency.value=freq;const g=c.createGain();
   g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.0001,t+dur);s.connect(f);f.connect(g);g.connect(MU.out);s.start(t,Math.random());s.stop(t+dur+.02)}
-function muStep(c,t,st,bar){const ch=MU_CH[bar%4],sw=st%2?MU_STEP*.18:0,tt=t+sw;
-  if(st===0){ch.forEach((n,i)=>muTone(c,mtof(n),tt+i*.035,MU_STEP*7.5,'triangle',.07,1300,.35));muTone(c,mtof(MU_BASS[bar%4]),tt,MU_STEP*3.5,'sine',.22,400,0)}
-  if(st===5)muTone(c,mtof(MU_BASS[bar%4]+(bar%2?7:0)),tt,MU_STEP*2.5,'sine',.18,400,0);
-  if(st===0||st===5){const o=c.createOscillator(),g=c.createGain();o.frequency.setValueAtTime(130,tt);o.frequency.exponentialRampToValueAtTime(42,tt+.14);g.gain.setValueAtTime(.35,tt);g.gain.exponentialRampToValueAtTime(.0001,tt+.22);o.connect(g);g.connect(MU.out);o.start(tt);o.stop(tt+.25)}
+function muKick(c,t,v){const o=c.createOscillator(),g=c.createGain();o.frequency.setValueAtTime(130,t);o.frequency.exponentialRampToValueAtTime(42,t+.14);g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.0001,t+.22);o.connect(g);g.connect(MU.out);o.start(t);o.stop(t+.25)}
+function muBell(c,f,t,dur,vol,send){const g=c.createGain();g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(vol,t+.012);g.gain.exponentialRampToValueAtTime(.0001,t+dur);
+  [[1,1],[2.76,.35],[5.4,.12]].forEach(([m,a])=>{const o=c.createOscillator(),og=c.createGain();o.type='sine';o.frequency.value=f*m;og.gain.value=a;o.connect(og);og.connect(g);o.start(t);o.stop(t+dur+.05)});
+  g.connect(MU.out);if(send){const s=c.createGain();s.gain.value=send;g.connect(s);s.connect(MU.send)}}
+function muPad(c,notes,t,dur,vol,cut){notes.forEach(n=>{[-7,7].forEach(d=>{const o=c.createOscillator(),g=c.createGain(),lp=c.createBiquadFilter();o.type='sawtooth';o.frequency.value=mtof(n);o.detune.value=d;lp.type='lowpass';lp.frequency.value=cut||900;
+  g.gain.setValueAtTime(.0001,t);g.gain.linearRampToValueAtTime(vol,t+Math.min(2.2,dur*.4));g.gain.linearRampToValueAtTime(.0001,t+dur);o.connect(lp);lp.connect(g);g.connect(MU.out);const s=c.createGain();s.gain.value=.3;g.connect(s);s.connect(MU.send);o.start(t);o.stop(t+dur+.1)})})}
+function muBed(c,on){if(on&&!MU.bed){const s=c.createBufferSource();s.buffer=MU.nb;s.loop=true;const f=c.createBiquadFilter();f.type='bandpass';f.frequency.value=2600;f.Q.value=.4;const g=c.createGain();g.gain.value=0;g.gain.setTargetAtTime(.05,c.currentTime,1.2);s.connect(f);f.connect(g);g.connect(MU.out);s.start();MU.bed={s,g}}
+  else if(!on&&MU.bed){const b=MU.bed;MU.bed=null;b.g.gain.setTargetAtTime(0,c.currentTime,.6);b.s.stop(c.currentTime+3)}}
+// 1. Lo-fi chill
+const MU_CH=[[53,57,60,64],[52,55,59,62],[50,53,57,64],[48,52,55,59]],MU_BASS=[41,40,38,36],MU_PENT=[60,62,64,67,69,72,74];
+function muLofi(c,t,st,bar){const S=MU.S,ch=MU_CH[bar%4],sw=st%2?S*.18:0,tt=t+sw;
+  if(st===0){ch.forEach((n,i)=>muTone(c,mtof(n),tt+i*.035,S*7.5,'triangle',.07,1300,.35));muTone(c,mtof(MU_BASS[bar%4]),tt,S*3.5,'sine',.22,400,0)}
+  if(st===5)muTone(c,mtof(MU_BASS[bar%4]+(bar%2?7:0)),tt,S*2.5,'sine',.18,400,0);
+  if(st===0||st===5)muKick(c,tt,.35);
   if(st===4)muNoise(c,tt,.13,'bandpass',1800,.09);
   if(st%2===0)muNoise(c,tt,.04,'highpass',7000,.035);
-  if(Math.random()<.3)muNoise(c,t+Math.random()*MU_STEP,.012,'highpass',3000,.03);
-  if(st!==0&&Math.random()<.32){const n=MU_PENT[(Math.random()*MU_PENT.length)|0]+(Math.random()<.2?12:0);muTone(c,mtof(n),tt,MU_STEP*3,'sine',.06,2200,.5)}}
+  if(Math.random()<.3)muNoise(c,t+Math.random()*S,.012,'highpass',3000,.03);
+  if(st!==0&&Math.random()<.32){const n=MU_PENT[(Math.random()*MU_PENT.length)|0]+(Math.random()<.2?12:0);muTone(c,mtof(n),tt,S*3,'sine',.06,2200,.5)}}
+// 2. Jazz café (swing, walking bass, ride cymbal)
+const J_CH=[[62,65,69,72],[59,62,65,67],[60,64,67,71],[57,61,64,67]],J_BASS=[[38,41,45,48],[43,47,50,53],[36,40,43,47],[33,37,40,43]],J_SC=[60,62,63,65,67,69,70,72,74];
+function muJazz(c,t,st,bar){const S=MU.S,k=bar%4,tt=t+(st%2?S*.33:0);
+  if(st%2===0)muTone(c,mtof(J_BASS[k][st/2]),tt,S*1.9,'sine',.2,500,0);
+  if(st===0||(st===3&&Math.random()<.7)||(st===6&&Math.random()<.35))J_CH[k].forEach((n,i)=>muTone(c,mtof(n),tt+i*.012,S*(st===0?2.2:1.2),'triangle',.05,1500,.35));
+  if([0,2,3,4,6,7].includes(st))muNoise(c,tt,.09,'highpass',8500,(st===3||st===7)?.022:.034);
+  if(st===2||st===6)muNoise(c,tt,.05,'bandpass',3500,.04);
+  if(st===0&&Math.random()<.5)muKick(c,tt,.12);
+  if(st!==0&&st%2===0&&Math.random()<.3)muTone(c,mtof(mrnd(J_SC)),tt,S*2.2,'triangle',.07,2400,.45)}
+// 3. Bossa nova (nylon strums, rim-click 3-3-2, shaker)
+const B_CH=[[60,64,67,71],[62,66,69,72],[59,62,67,71],[60,64,67,71]],B_R=[45,38,43,36],B_5=[52,45,50,43];
+function muBossa(c,t,st,bar){const S=MU.S,k=bar%4;
+  if(st===0||st===4)muTone(c,mtof(B_R[k]),t,S*2.6,'sine',.2,450,0);
+  if(st===3||st===7)muTone(c,mtof(B_5[k]),t,S*1.6,'sine',.16,450,0);
+  if([0,3,4,6].includes(st))B_CH[k].forEach((n,i)=>muTone(c,mtof(n),t+i*.02,S*1.4,'sawtooth',.026,1500,.3));
+  if([0,3,6].includes(st))muNoise(c,t,.03,'bandpass',2600,.07);
+  muNoise(c,t,.025,'highpass',9000,st%2?.02:.03);
+  if(Math.random()<.22)muTone(c,mtof(mrnd([69,71,72,74,76,79])),t,S*2.5,'sine',.06,2600,.5)}
+// 4. Ambient pads (slow, no drums)
+const A_CH=[[48,55,60,64,71],[45,52,57,64,67],[41,48,57,60,64],[43,50,55,62,66]];
+function muAmbient(c,t,st,bar){const S=MU.S;
+  if(st===0&&bar%2===0){const k=(bar>>1)%4;muPad(c,A_CH[k],t,S*16.5,.022,800);muTone(c,mtof(A_CH[k][0]-12),t,S*15,'sine',.12,300,0)}
+  if(st%4===0&&Math.random()<.4)muBell(c,mtof(mrnd([72,74,76,79,81,83,84,86])),t+Math.random()*S,3.2,.035,.7)}
+// 5. Piano study (soft arpeggios and a sparse melody)
+const P_CH=[[48,55,60,64,67],[45,52,57,60,64],[41,48,53,57,60],[43,50,55,59,62]],P_ARP=[0,2,3,4,3,2,3,1];
+function muPiano(c,t,st,bar){const S=MU.S,ch=P_CH[bar%4],a=P_ARP[st];
+  muTone(c,mtof(ch[a]+(a>=2?12:0)),t+(Math.random()-.5)*.012,S*(st===0?5:2.6),'triangle',st===0?.09:.05,1800,.5);
+  if(st===0)muTone(c,mtof(ch[0]-12),t,S*7,'sine',.12,350,0);
+  if((st===2||st===6)&&Math.random()<.45)muTone(c,mtof(mrnd([72,74,76,79,81,84])),t,S*3.5,'triangle',.07,2600,.6)}
+// 6. Chillhop beats (boom-bap drums, electric-piano chords, plucky lead)
+const CH_CH=[[62,65,69,72,76],[59,62,65,69,71],[60,64,67,71,74],[57,60,64,67,71]],CH_B=[38,43,36,33];
+function muChillhop(c,t,st,bar){const S=MU.S,k=bar%4,tt=t+(st%2?S*.22:0);
+  if(st===0)CH_CH[k].forEach((n,i)=>muTone(c,mtof(n),tt+i*.02,S*3.6,'sine',.055,1700,.35));
+  if(st===5&&Math.random()<.7)CH_CH[k].slice(1,4).forEach((n,i)=>muTone(c,mtof(n),tt+i*.02,S*1.8,'sine',.045,1700,.35));
+  if(st===0||st===3||(st===6&&bar%2))muKick(c,tt,.3);
+  if(st===0||st===3)muTone(c,mtof(CH_B[k]),tt,S*(st?1.4:2.6),'sine',.24,260,0);
+  if(st===4)muNoise(c,tt,.16,'bandpass',1900,.11);
+  muNoise(c,tt,.03,'highpass',7500,st%2?.02:.04);
+  if(Math.random()<.26)muTone(c,mtof(mrnd([69,72,74,76,79,81])),tt,S*2.2,'sawtooth',.045,1500,.45)}
+// 7. Rainy night (minor chords, rain in the background, distant thunder)
+const R_CH=[[57,60,64,67],[53,57,60,64],[50,53,57,60],[52,55,59,62]],R_B=[33,29,26,28];
+function muRain(c,t,st,bar){const S=MU.S,k=bar%4,tt=t+(st%2?S*.15:0);
+  if(st===0){R_CH[k].forEach((n,i)=>muTone(c,mtof(n),tt+i*.04,S*7.5,'triangle',.06,1100,.45));muTone(c,mtof(R_B[k]),tt,S*5,'sine',.2,350,0)}
+  if(st===4&&bar%2)muNoise(c,tt,.1,'bandpass',1500,.05);
+  if(st===0&&bar%2===0)muKick(c,tt,.18);
+  if(Math.random()<.18)muTone(c,mtof(mrnd([69,72,74,76,79])),tt,S*3,'sine',.06,2000,.6);
+  if(Math.random()<.035)muNoise(c,t,.9,'lowpass',180,.35)}
+// 8. Winter bells (music-box arpeggios and a warm pad)
+const W_CH=[[67,71,74,79],[64,67,71,76],[60,64,67,72],[62,66,69,74]],W_ARP=[0,1,2,3,2,1,2,3];
+function muWinter(c,t,st,bar){const S=MU.S,k=bar%4,ch=W_CH[k];
+  muBell(c,mtof(ch[W_ARP[st]]+12),t,2.4,.05,.6);
+  if(st===0){muPad(c,ch.slice(0,3).map(n=>n-12),t,S*8.5,.016,700);muTone(c,mtof(ch[0]-24),t,S*7,'sine',.14,300,0)}
+  if(st%2===1)muNoise(c,t,.05,'highpass',10000,.018);
+  if(st===4&&Math.random()<.6)muBell(c,mtof(mrnd([79,83,86,91])),t,3,.05,.7)}
+// 9. Night drive (soft synth arpeggios, pulsing bass, four-on-the-floor)
+const N_CH=[[57,60,64,69],[53,57,60,65],[60,64,67,72],[55,59,62,67]],N_B=[33,29,36,31],N_ARP=[0,1,2,3,2,1,2,3];
+function muDrive(c,t,st,bar){const S=MU.S,k=bar%4,ch=N_CH[k];
+  muTone(c,mtof(ch[N_ARP[st]]),t,S*1.6,'sawtooth',.03,1300+(bar%8)*120,.3);
+  muTone(c,mtof(N_B[k]),t,S*.9,'sawtooth',.1,260,0);
+  if(st===0)muPad(c,ch,t,S*8.5,.012,700);
+  if(st%2===0)muKick(c,t,.2);
+  if(st===2||st===6)muNoise(c,t,.12,'bandpass',2200,.07);
+  if(st%2)muNoise(c,t,.03,'highpass',8000,.04)}
+// 10. Sunny morning (fingerpicked guitar, shaker)
+const M_CH=[[43,50,55,59,62,67],[38,45,50,54,57,62],[40,47,52,55,59,64],[36,43,48,52,55,60]],M_PAT=[0,3,4,5,1,5,4,3];
+function muMorning(c,t,st,bar){const S=MU.S,k=bar%4,ch=M_CH[k],tt=t+(st%2?S*.08:0),i=M_PAT[st];
+  muTone(c,mtof(ch[i]),tt,S*(i<=1?3:1.8),'sawtooth',i<=1?.1:.045,i<=1?500:2300,.35);
+  if(st%2===1)muNoise(c,tt,.03,'highpass',9000,.03);
+  if(st===2||st===6)muNoise(c,tt,.05,'bandpass',3000,.05);
+  if(Math.random()<.16)muTone(c,mtof(mrnd([74,76,79,81,83,86])),tt,S*2.5,'triangle',.06,2600,.5)}
+const MU_TR=[
+  {id:'lofi',name:'Lo-fi chill',bpm:72,v:1,play:muLofi},{id:'jazz',name:'Jazz café',bpm:108,v:.85,play:muJazz},
+  {id:'bossa',name:'Bossa nova',bpm:112,v:.9,play:muBossa},{id:'ambient',name:'Ambient pads',bpm:58,v:1.1,play:muAmbient},
+  {id:'piano',name:'Piano study',bpm:66,v:1.1,play:muPiano},{id:'chillhop',name:'Chillhop beats',bpm:86,v:.8,play:muChillhop},
+  {id:'rain',name:'Rainy night',bpm:62,v:1,play:muRain,bed:true},{id:'winter',name:'Winter bells',bpm:76,v:1.1,play:muWinter},
+  {id:'drive',name:'Night drive',bpm:104,v:.75,play:muDrive},{id:'morning',name:'Sunny morning',bpm:92,v:.9,play:muMorning}];
+MU.T=MU_TR[0];
+function muPick(){let i;do{i=(Math.random()*MU_TR.length)|0}while(i===MU.last&&MU_TR.length>1);return i}
+function muLevel(){return .55*(.25+SET.vol)*(MU.T?MU.T.v:1)}
+function muName(){const n=MU.on&&MU.T?MU.T.name:'';$('mus').title='Music'+(n?' — now playing: '+n:'')+' ('+kbName(KB.music)+')';if($('musnow'))$('musnow').textContent=n?'Now playing: '+n:''}
+function muSwitch(i,quiet){const c=VC.ctx;if(!c||!MU.out)return;const T=MU_TR[i];MU.T=T;MU.last=i;MU.S=60/T.bpm/2;MU.dl.delayTime.setTargetAtTime(MU.S*3,c.currentTime,.2);
+  MU.step=0;MU.bar=0;MU.t0=c.currentTime;muBed(c,!!T.bed);MU.out.gain.setTargetAtTime(muLevel(),c.currentTime,.3);muName();if(!quiet)addMsg('café','🎵 Now playing: '+T.name,false)}
 function muTick(){const c=vctx();if(!c||!MU.on)return;
-  while(MU.next<c.currentTime+.4){muStep(c,MU.next,MU.step,MU.bar);MU.next+=MU_STEP;if(++MU.step>=8){MU.step=0;MU.bar++}}}
-function muLevel(){return .55*(.25+SET.vol)}
+  while(MU.next<c.currentTime+.4){MU.T.play(c,MU.next,MU.step,MU.bar);MU.next+=MU.S;if(++MU.step>=8){MU.step=0;MU.bar++;if(MU.auto&&c.currentTime-MU.t0>MU_AUTO){muSwitch(muPick(),false)}}}}
 function musicSet(on){const c=on?vctx():VC.ctx;MU.on=!!on&&!!c;$('mus').textContent='🎵 Music: '+(MU.on?'On':'Off');$('mus').classList.toggle('on',MU.on);
   clearInterval(MU.timer);
-  if(MU.on){muInit(c);MU.next=c.currentTime+.1;MU.step=0;MU.bar=0;MU.out.gain.cancelScheduledValues(c.currentTime);MU.out.gain.setTargetAtTime(muLevel(),c.currentTime,.3);MU.timer=setInterval(muTick,100);muTick()}
-  else if(MU.out&&c)MU.out.gain.setTargetAtTime(0,c.currentTime,.15)}
-$('mus').onclick=()=>musicSet(!MU.on);
+  if(MU.on){muInit(c);MU.next=c.currentTime+.1;MU.out.gain.cancelScheduledValues(c.currentTime);MU.auto=(SET.mus||'auto')==='auto';
+    let i=MU.auto?-1:MU_TR.findIndex(t=>t.id===SET.mus);if(i<0)i=MU.auto&&MU.last>=0?MU.last:muPick();
+    muSwitch(i,false);MU.timer=setInterval(muTick,100);muTick()}
+  else{if(MU.out&&c){MU.out.gain.setTargetAtTime(0,c.currentTime,.15);muBed(c,false)}muName()}}
+function muNext(){if(!MU.on){musicSet(true);return}let i;if(MU.auto)i=muPick();else{i=(MU_TR.findIndex(t=>t.id===SET.mus)+1)%MU_TR.length;SET.mus=MU_TR[i].id;saveSet();$('musel').value=SET.mus}muSwitch(i,false)}
+$('mus').onclick=()=>musicSet(!MU.on);$('musnext').onclick=muNext;
+(function(){const sel=$('musel');const o0=document.createElement('option');o0.value='auto';o0.textContent='🔀 Shuffle (changes every few minutes)';sel.append(o0);MU_TR.forEach(t=>{const o=document.createElement('option');o.value=t.id;o.textContent=t.name;sel.append(o)});
+  if(SET.mus!=='auto'&&!MU_TR.some(t=>t.id===SET.mus))SET.mus='auto';sel.value=SET.mus;
+  sel.onchange=()=>{SET.mus=sel.value;saveSet();MU.auto=sel.value==='auto';if(!MU.on)musicSet(true);else muSwitch(MU.auto?muPick():MU_TR.findIndex(t=>t.id===sel.value),false)}})();
 addEventListener('keydown',e=>{if(e.target.tagName==='INPUT'||!me.on||!$('join').classList.contains('hide')||e.repeat)return;if(kbHit(e,'music'))musicSet(!MU.on)});
 setInterval(()=>{if(MU.on&&MU.out&&VC.ctx)MU.out.gain.setTargetAtTime(muLevel(),VC.ctx.currentTime,.2)},400);
 
